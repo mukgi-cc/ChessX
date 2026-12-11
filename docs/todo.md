@@ -23,12 +23,14 @@ Follows the build order in [plan.md](plan.md).
 - [x] Turns: cards decide moves (`shared/game/turnManager.js`)
 - [x] Rock-paper-scissors screen (pass and play on one device)
 - [x] Game Tracker side panel (`GameTracker.jsx`)
-- [ ] End screen with rematch
+- [ ] End screen with rematch (online games have Rematch on the game screen)
 
-## 5. Online play (Socket.io) – not started
+## 5. Online play (Socket.io) – playable locally
 
-- [ ] Start by reading `docs/multiplayer-risks.md` and build its safeguards as part of this step
-- [ ] Move game state to a Socket.io server, rooms via a link, lobby screen
+- [x] Start by reading `docs/multiplayer-risks.md` and build its safeguards as part of this step
+- [x] Socket.io server holds the game; rooms with a short code (and invite link); lobby screen
+- [x] Online rock-paper-scissors with hidden picks, resign, rematch, reconnect after reload
+- [x] Play from a second device on the same Wi-Fi
 - [ ] Hosting on Render
 
 ## 6. Polish – not started

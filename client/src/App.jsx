@@ -1,13 +1,17 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import MainMenuScreen from './screens/MainMenuScreen.jsx';
 import LobbyScreen from './screens/LobbyScreen.jsx';
 import RpsScreen from './screens/RpsScreen.jsx';
 import GameScreen from './screens/GameScreen.jsx';
 import EndScreen from './screens/EndScreen.jsx';
 import SpriteGallery from './components/SpriteGallery.jsx';
+import OnlineStatus from './components/OnlineStatus.jsx';
+import { online } from './hooks/useOnline.js';
 
 // The app moves through these screens:
-// main menu → (lobby, later) → rock-paper-scissors → game → end.
+// main menu → (lobby, online only) → rock-paper-scissors → game.
+// Online screens get `online: true` (or are the lobby) and read the room
+// from the server through hooks/useOnline.js.
 const SCREENS = {
   menu: MainMenuScreen,
   lobby: LobbyScreen,
@@ -18,12 +22,38 @@ const SCREENS = {
 };
 
 // Open http://localhost:5173/?sprites to see every piece, card and hand.
-const START = new URLSearchParams(window.location.search).has('sprites') ? 'sprites' : 'menu';
+// An invite link (/?join=CODE) opens the Join Lobby screen with the code filled in.
+const params = new URLSearchParams(window.location.search);
+const joinCode = params.get('join');
+const START = params.has('sprites')
+  ? { screen: 'sprites', props: {} }
+  : joinCode
+    ? { screen: 'lobby', props: { mode: 'join', code: joinCode } }
+    : { screen: 'menu', props: {} };
+
+const SCREEN_FOR_STAGE = { waiting: 'lobby', rps: 'rps', game: 'game' };
 
 export default function App() {
   // `props` are handed to the screen, e.g. which player is White after RPS.
-  const [{ screen, props }, setView] = useState({ screen: START, props: {} });
-  const goTo = (next, nextProps = {}) => setView({ screen: next, props: nextProps });
+  const [{ screen, props }, setView] = useState(START);
+  const isOnline = screen === 'lobby' || Boolean(props.online);
+
+  const goTo = useCallback((next, nextProps = {}) => {
+    // Leaving the online screens means leaving the room.
+    if (next === 'menu' && online.hasSession()) online.leave();
+    if (joinCode) window.history.replaceState(null, '', window.location.pathname);
+    setView({ screen: next, props: nextProps });
+  }, []);
+
+  // Reloaded the page during an online game? Take your seat again.
+  useEffect(() => {
+    if (!online.hasSession()) return;
+    online.rejoin().then((reply) => {
+      if (!reply.ok) return;
+      setView({ screen: SCREEN_FOR_STAGE[reply.stage] ?? 'menu', props: { mode: 'create', online: true } });
+    });
+  }, []);
+
   const Screen = SCREENS[screen];
 
   return (
@@ -34,6 +64,7 @@ export default function App() {
           <h1 className="title-gradient text-2xl font-black tracking-[0.18em] uppercase sm:text-3xl">ChessX</h1>
         </button>
       )}
+      {isOnline && <OnlineStatus goTo={goTo} />}
       <Screen key={screen} goTo={goTo} {...props} />
     </div>
   );

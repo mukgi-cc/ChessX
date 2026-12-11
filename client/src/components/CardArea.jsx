@@ -3,8 +3,9 @@ import Card from './Card.jsx';
 // The cards, to the left of the board (above it on phones).
 // Draw phase: the deck glows – tap it to draw.
 // Move phase: the drawn card is face up, with the moves left under it.
-export default function CardArea({ phase, card, movesLeft, onDraw }) {
-  const drawing = phase === 'draw';
+// `canDraw` is false online while it's the opponent's turn to draw.
+export default function CardArea({ phase, card, movesLeft, onDraw, canDraw = phase === 'draw' }) {
+  const drawing = phase === 'draw' && canDraw;
 
   return (
     <div className="flex flex-row items-center gap-4 lg:flex-col">

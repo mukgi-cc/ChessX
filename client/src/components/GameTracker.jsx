@@ -6,7 +6,9 @@ const NAMES = { w: 'White', b: 'Black' };
 
 // The side panel to the right of the board (below it on phones):
 // whose turn it is, cards left, captured pieces and every turn so far.
-export default function GameTracker({ phase, current, colors, movesLeft, cardsLeft, captures, log, result }) {
+// Online, `me` is your player number, marked "(you)".
+export default function GameTracker({ phase, current, colors, movesLeft, cardsLeft, captures, log, result, me }) {
+  const you = (player) => (me === player ? ' (you)' : '');
   const listRef = useRef(null);
   const lastTurn = log.at(-1);
 
@@ -18,9 +20,9 @@ export default function GameTracker({ phase, current, colors, movesLeft, cardsLe
 
   let who = null;
   let now;
-  if (phase === 'over') now = result.winner ? `Player ${result.winner} wins!` : 'Draw';
+  if (phase === 'over') now = result.winner ? `Player ${result.winner}${you(result.winner)} wins!` : 'Draw';
   else {
-    who = `Player ${current} (${NAMES[colors[current]]})`;
+    who = `Player ${current}${you(current)} (${NAMES[colors[current]]})`;
     now = phase === 'draw' ? ' – draw a card' : ` – ${movesLeft} move${movesLeft === 1 ? '' : 's'} left`;
   }
 
@@ -43,7 +45,7 @@ export default function GameTracker({ phase, current, colors, movesLeft, cardsLe
         {[1, 2].map((player) => (
           <div key={player} className="flex min-h-6 items-center gap-1">
             <span className="w-24 shrink-0 text-text-muted">
-              P{player} ({NAMES[colors[player]]})
+              P{player} ({NAMES[colors[player]]}){me === player && <span className="text-accent-soft"> ●</span>}
             </span>
             <span className="flex flex-wrap">
               {captures[player].length === 0 && <span className="text-text-muted">–</span>}

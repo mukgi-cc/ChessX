@@ -4,16 +4,60 @@ Chess mixed with Uno. Work in progress.
 
 ## Play it
 
-You need [Node.js](https://nodejs.org) (version 20 or newer).
+You need [Node.js](https://nodejs.org) (version 22 or newer).
 
 ```
 npm install
 npm run dev
 ```
 
-Then open http://localhost:5173 in your browser.
+This starts two things together:
+
+- the **website** on http://localhost:5173 (port 5173)
+- the **game server** for online play on http://localhost:3001 (port 3001)
+
+Open http://localhost:5173 in your browser.
 
 Click a piece to see where it can go, then click a highlighted square to move it.
+
+### Play Local
+
+Both players share one device (pass and play). No server needed.
+
+### Play online (two devices or two browser windows)
+
+1. Player 1 clicks **Create Lobby** and gets a 6-character room code (or **Copy link**).
+2. Player 2 clicks **Join Lobby** and types the code (or opens the link).
+3. Both pick rock, paper or scissors. Your pick stays hidden until both are in; a tie is played again.
+   The winner plays White and goes first.
+4. Play. The server checks every card draw and every move, so nobody can cheat. Each player sees the
+   board from their own side. **Resign** (tap twice), **Rematch** when the game is over, **Leave** to quit.
+
+If you reload the page or lose connection, you go straight back into your game. If a player stays away
+for more than a minute, they lose the game.
+
+To try it alone, open http://localhost:5173 in **two browser windows** (or a normal and a private window)
+and play one side in each.
+
+### From a phone or second computer on the same Wi-Fi
+
+1. Run `npm run dev` on the laptop. The website prints its network address, for example:
+   `Network: http://192.168.1.20:5173/`. That's the laptop's local IP. (On Windows you can also find it
+   with `ipconfig`, under "Wi-Fi", "IPv4 Address".)
+2. On the phone or other computer, open that address, e.g. `http://192.168.1.20:5173`.
+   It finds the game server on the same IP (port 3001) by itself.
+3. Create a lobby on one device and join it from the other.
+
+If the other device can't connect, Windows Firewall is probably blocking Node.js: allow "Node.js
+JavaScript Runtime" on **private** networks when Windows asks, or in Windows Security → Firewall &
+network protection → Allow an app through firewall. Both devices must be on the same Wi-Fi (guest
+networks often keep devices apart).
+
+### Settings (optional)
+
+Copy `.env.example` to `.env` to change the server port (`PORT`), which website addresses may connect
+(`CLIENT_URL`), or where the website finds the server (`VITE_SERVER_URL`). Without a `.env` the defaults
+above are used.
 
 ## Folders
 
@@ -44,7 +88,9 @@ To change the size things are drawn at, edit the variables at the top of
 
 ## Commands
 
-- `npm run dev` starts the game at http://localhost:5173.
+- `npm run dev` starts the website (http://localhost:5173) and the game server (http://localhost:3001) together.
+- `npm run dev:client` starts only the website; `npm run dev:server` only the game server (restarts when you save).
+- `npm start` runs the game server without auto-restart (for hosting).
 - `npm run build` builds the website into `dist/` for hosting.
 - `npm run lint` checks the code for mistakes.
 - `npm run format` tidies the code's formatting.

@@ -1,11 +1,42 @@
 import { CHOICES } from '@shared';
 import useRps from '../hooks/useRps.js';
+import useOnlineRps from '../hooks/useOnlineRps.js';
 import RpsHand from '../components/RpsHand.jsx';
 import HandArt from '../components/HandArt.jsx';
 
 // Rock-paper-scissors to decide who goes first. The winner plays White.
-export default function RpsScreen({ goTo }) {
+// Local: pass and play on one device. Online (`online`): each player picks
+// on their own device and the server reveals both picks at once.
+export default function RpsScreen(props) {
+  return props.online ? <OnlineRps {...props} /> : <LocalRps {...props} />;
+}
+
+function LocalRps({ goTo }) {
   const rps = useRps();
+  return (
+    <RpsView
+      rps={rps}
+      name={(player) => `Player ${player}`}
+      onStart={() => goTo('game', { white: rps.winner, black: rps.winner === 1 ? 2 : 1 })}
+    />
+  );
+}
+
+function OnlineRps({ goTo }) {
+  const rps = useOnlineRps();
+  return (
+    <RpsView
+      rps={rps}
+      name={(player) => (player === rps.me ? 'You' : 'Opponent')}
+      onStart={() => goTo('game', { online: true })}
+    />
+  );
+}
+
+function RpsView({ rps, name, onStart }) {
+  const online = Boolean(rps.me);
+  const winnerName = rps.winner ? name(rps.winner) : null;
+  const youWon = online && rps.winner === rps.me;
 
   return (
     <div className="flex w-full flex-1 items-center justify-center">
@@ -15,9 +46,23 @@ export default function RpsScreen({ goTo }) {
         {rps.picking && (
           <>
             <p className="text-lg">
-              <span className="font-bold text-accent-soft">Player {rps.picking}</span>, pick your hand.
-              <br />
-              <span className="text-base text-text-muted">Player {rps.picking === 1 ? 2 : 1}, look away!</span>
+              {online ? (
+                <>
+                  <span className="font-bold text-accent-soft">Pick your hand.</span>
+                  <br />
+                  <span className="text-base text-text-muted">
+                    {rps.opponentPicked
+                      ? 'Your opponent has picked. Your pick stays hidden until you both have.'
+                      : 'Your opponent can’t see your pick.'}
+                  </span>
+                </>
+              ) : (
+                <>
+                  <span className="font-bold text-accent-soft">Player {rps.picking}</span>, pick your hand.
+                  <br />
+                  <span className="text-base text-text-muted">Player {rps.picking === 1 ? 2 : 1}, look away!</span>
+                </>
+              )}
             </p>
             <div className="flex flex-wrap justify-center gap-3 sm:gap-6">
               {CHOICES.map((choice) => (
@@ -27,6 +72,17 @@ export default function RpsScreen({ goTo }) {
                 </div>
               ))}
             </div>
+          </>
+        )}
+
+        {rps.phase === 'waiting' && (
+          <>
+            <RpsHand choice={rps.myPick} selected />
+            <p className="text-lg">
+              You picked <span className="font-bold text-accent-soft capitalize">{rps.myPick}</span>.
+              <br />
+              <span className="animate-pulse text-base text-text-muted">Waiting for your opponent to pick…</span>
+            </p>
           </>
         )}
 
@@ -40,7 +96,7 @@ export default function RpsScreen({ goTo }) {
                   {player === 2 && <span className="text-xl font-black tracking-[0.1em] text-text-muted">VS</span>}
                   <div className="flex flex-col items-center gap-2">
                     <span className={`font-bold ${rps.winner === player ? 'text-accent-soft' : ''}`}>
-                      Player {player}
+                      {name(player)}
                     </span>
                     <RpsHand
                       choice={rps.picks[player]}
@@ -63,16 +119,16 @@ export default function RpsScreen({ goTo }) {
             ) : (
               <>
                 <p className="text-2xl font-bold sm:text-3xl">
-                  Player {rps.winner} wins! <br />
+                  {online ? (youWon ? 'You win!' : 'Opponent wins!') : `${winnerName} wins!`} <br />
                   <span className="text-base font-normal text-text-muted">
-                    Player {rps.winner} plays White and moves first.
+                    {online
+                      ? youWon
+                        ? 'You play White and move first.'
+                        : 'Your opponent plays White and moves first. You play Black.'
+                      : `${winnerName} plays White and moves first.`}
                   </span>
                 </p>
-                <button
-                  type="button"
-                  className="btn btn-primary w-60"
-                  onClick={() => goTo('game', { white: rps.winner, black: rps.winner === 1 ? 2 : 1 })}
-                >
+                <button type="button" className="btn btn-primary w-60" onClick={onStart}>
                   Start game
                 </button>
               </>

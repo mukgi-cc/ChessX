@@ -1,18 +1,31 @@
 const NAMES = { w: 'White', b: 'Black' };
 
+const ENDINGS = {
+  checkmate: 'Checkmate',
+  resign: 'Resigned',
+  abandoned: 'Opponent left',
+};
+
 // The bar above the board: whose turn it is and what they should do,
 // or how the game ended. Dark purple normally, red when in check, filled
 // purple when the game is over.
-export default function StatusBar({ phase, current, colors, movesLeft, result, inCheck }) {
-  const who = (player) => `Player ${player} (${NAMES[colors[player]]})`;
+// Online, `me` is your player number: you're "You", the other is "Opponent".
+export default function StatusBar({ phase, current, colors, movesLeft, result, inCheck, me }) {
+  const who = (player) => {
+    const name = me ? (player === me ? 'You' : 'Opponent') : `Player ${player}`;
+    return `${name} (${NAMES[colors[player]]})`;
+  };
+  const wins = (player) => (me && player === me ? `${who(player)} win!` : `${who(player)} wins!`);
 
   let name;
   let text;
   if (phase === 'over') {
-    text = result.winner ? `Checkmate – ${who(result.winner)} wins!` : 'Stalemate – draw';
+    if (!result.winner) text = 'Stalemate – draw';
+    else if (result.reason === 'abandoned' && me === result.winner) text = 'Your opponent left – you win!';
+    else text = `${ENDINGS[result.reason] ?? 'Game over'} – ${wins(result.winner)}`;
   } else if (phase === 'draw') {
     name = who(current);
-    text = ` – draw a card${inCheck ? ' (you are in check!)' : ''}`;
+    text = me && current !== me ? ' – drawing a card…' : ` – draw a card${inCheck ? ' (you are in check!)' : ''}`;
   } else {
     name = who(current);
     text = ` – ${movesLeft} move${movesLeft === 1 ? '' : 's'} left${inCheck ? ' – check!' : ''}`;

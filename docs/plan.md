@@ -39,7 +39,7 @@ The full MVP rules are in [game-rules.md](game-rules.md).
 4. **Multiplayer (Socket.io)**
    > ⚠️ Read [multiplayer-risks.md](multiplayer-risks.md) before starting this part.
    - The server is in charge (authoritative): it holds the real game.
-   - Rooms joined via a link.
+   - Rooms joined with a short room code or an invite link.
    - The server checks every move and every card draw.
    - Disconnect and reconnect.
 5. **Front end** – board, card area, Game Tracker, and the lobby, rock-paper-scissors, game and end screens.
@@ -52,10 +52,10 @@ The full MVP rules are in [game-rules.md](game-rules.md).
 | 2   | Board on screen (React + Tailwind)                                                                                                                                              | Done                   |
 | 3   | Card system and rules (MVP)                                                                                                                                                     | Done                   |
 | 4   | Turns and game state, rock-paper-scissors, Game Tracker, end screen                                                                                                             | Done except end screen |
-| 5   | Move game state to a Socket.io server and add rooms. Before starting this step, read [multiplayer-risks.md](multiplayer-risks.md) and build its safeguards as part of the step. | Not started            |
+| 5   | Move game state to a Socket.io server and add rooms. Before starting this step, read [multiplayer-risks.md](multiplayer-risks.md) and build its safeguards as part of the step. | Done (not hosted yet)  |
 | 6   | Mobile polish and a two-device test                                                                                                                                             | Not started            |
 
 ## Open questions
 
-- Online play: accounts and matchmaking, or just a room link?
+- Online play: accounts and matchmaking later? For now: a room code or invite link, no accounts.
 - Card and piece artwork: when the Figma exports will be swapped in (see "How to swap in your own art" in the README).

@@ -26,7 +26,7 @@ export class CardGame {
     this.phase = 'draw'; // 'draw' | 'move' | 'over'
     this.card = null; // card drawn this turn (stays on show until the next draw)
     this.movesLeft = 0;
-    this.result = null; // { reason: 'checkmate' | 'stalemate', winner: 1 | 2 | null }
+    this.result = null; // { reason: 'checkmate' | 'stalemate' | 'resign' | 'abandoned', winner: 1 | 2 | null }
     this.lastEvent = null; // short text about what just happened, for the screen
     this.log = []; // [{ player, color, card, moves: [san], note }] – one entry per turn
     this.captures = { 1: [], 2: [] }; // pieces each player has taken: [{ type, color }]
@@ -115,6 +115,19 @@ export class CardGame {
       this._endTurn();
     }
     return result;
+  }
+
+  // The player gives up and the other player wins. Online play also uses this
+  // when a player leaves and doesn't come back (reason 'abandoned').
+  // Returns false if the game is already over.
+  resign(player, reason = 'resign') {
+    if (this.phase === 'over') return false;
+    const winner = player === 1 ? 2 : 1;
+    this.lastEvent = reason === 'resign' ? `Player ${player} resigned.` : `Player ${player} left the game.`;
+    const last = this.log.at(-1);
+    if (last) last.note = reason === 'resign' ? `Player ${player} resigned` : `Player ${player} left`;
+    this._finish(reason, winner);
+    return true;
   }
 
   // ---- internals -------------------------------------------------------

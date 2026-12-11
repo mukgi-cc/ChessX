@@ -24,16 +24,16 @@ ChessX/
 │  └─ multiplayer-risks.md   checklist to follow when building online play
 ├─ shared/                   game rules – no React, no network; used by client AND server
 │  ├─ index.js               everything is imported from here ('@shared')
-│  ├─ constants.js           colours, start position
+│  ├─ constants.js           colours, start position, online event names
 │  ├─ chess/engine.js        chess moves, check, mate, draws
 │  ├─ cards/deck.js          the deck (20 cards)
 │  └─ game/
 │     ├─ turnManager.js      turns: draw a card, make moves, Reverse, Skip, game end
 │     └─ rps.js              rock-paper-scissors for who starts
 ├─ server/                   online play (Node + Socket.IO)
-│  ├─ index.js               starts the server
-│  ├─ rooms.js               create / join rooms
-│  └─ gameSession.js         one running game, checks every move
+│  ├─ index.js               starts the server (Express + Socket.IO, CORS, limits, shutdown)
+│  ├─ rooms.js               create / join / rejoin / leave rooms, room codes, clean-up
+│  └─ gameSession.js         one match: rock-paper-scissors, then the game; checks every move
 └─ client/                   the website (React + Vite + Tailwind)
    ├─ index.html
    ├─ public/favicon.svg
@@ -43,7 +43,7 @@ ChessX/
       ├─ index.css           loads Tailwind
       ├─ screens/            one file per screen
       │  ├─ MainMenuScreen.jsx  first screen: Play Local, Create / Join Lobby
-      │  ├─ LobbyScreen.jsx
+      │  ├─ LobbyScreen.jsx     online: room code + waiting, or type a code to join
       │  ├─ RpsScreen.jsx
       │  ├─ GameScreen.jsx
       │  └─ EndScreen.jsx
@@ -57,10 +57,14 @@ ChessX/
       │  ├─ CardArea.jsx      deck + drawn card, left of the board
       │  ├─ GameTracker.jsx   side panel: turn, deck, captures, every turn so far
       │  ├─ RpsHand.jsx
+      │  ├─ OnlineStatus.jsx    online: connection lost / opponent left messages
       │  └─ SpriteGallery.jsx   all sprites on one page (/?sprites)
       ├─ config/sprites.js   every piece, card and hand picture + its fallback
-      ├─ hooks/useGame.js    game state for the game screen
-      ├─ hooks/useRps.js     rock-paper-scissors picks (hidden, then revealed)
+      ├─ hooks/useGame.js    game state for the game screen (local)
+      ├─ hooks/useRps.js     rock-paper-scissors picks (hidden, then revealed) (local)
+      ├─ hooks/useOnline.js  online room state from the server + actions (create, join, move…)
+      ├─ hooks/useOnlineRps.js   online rock-paper-scissors, same shape as useRps
+      ├─ hooks/useOnlineGame.js  online game, same shape as useGame
       ├─ lib/socket.js       connection to the server
       └─ assets/
          ├─ pieces/          piece artwork
