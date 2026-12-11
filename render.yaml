@@ -1,0 +1,21 @@
+# Render Blueprint: one free web service that runs the game server and hands
+# out the built website from the same address.
+# Render dashboard → New → Blueprint → pick this repo → Apply.
+services:
+  - type: web
+    name: chessx
+    runtime: node
+    plan: free
+    # --include=dev: the website is built with Vite, a dev dependency.
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: '22'
+      # Render sits in front of the server, so read the real player IP for rate limits.
+      - key: TRUST_PROXY
+        value: '1'

@@ -31,7 +31,7 @@ Follows the build order in [plan.md](plan.md).
 - [x] Socket.io server holds the game; rooms with a short code (and invite link); lobby screen
 - [x] Online rock-paper-scissors with hidden picks, resign, rematch, reconnect after reload
 - [x] Play from a second device on the same Wi-Fi
-- [ ] Hosting on Render
+- [ ] Hosting on Render (`render.yaml` ready; create the service from the Render dashboard)
 
 ## 6. Polish – not started
 

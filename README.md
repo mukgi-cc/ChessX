@@ -59,6 +59,36 @@ Copy `.env.example` to `.env` to change the server port (`PORT`), which website 
 (`CLIENT_URL`), or where the website finds the server (`VITE_SERVER_URL`). Without a `.env` the defaults
 above are used.
 
+## Put it online (Render, free)
+
+One free Render web service runs the game server and also hands out the website, so friends just open
+one address. The settings are in `render.yaml`.
+
+1. Push the code to GitHub (this repo).
+2. Sign in at [render.com](https://render.com) (signing in with GitHub is easiest).
+3. Click **New** → **Blueprint**, connect GitHub, pick the **ChessX** repo, and click **Apply**.
+4. Wait for the first build (a few minutes). Render shows the address, e.g. `https://chessx.onrender.com`.
+   Send that to your friends: one of you clicks **Create Lobby**, the other **Join Lobby**.
+
+Nothing else to set: the website and the server share the same address, so `CLIENT_URL` and
+`VITE_SERVER_URL` aren't needed on Render. Every push to `main` deploys again.
+
+Good to know about the free plan:
+
+- After about 15 minutes with nobody on the site it goes to sleep. The next visit wakes it, which takes
+  about a minute, so open the site yourself a minute before you play.
+- Games are only kept in the server's memory. When it sleeps, restarts or deploys, games in progress
+  end (players see "The server was updated, so this game ended").
+
+To try the online version on your own computer first:
+
+```
+npm run build
+npm start
+```
+
+Then open http://localhost:3001 in two windows.
+
 ## Folders
 
 Plan: [docs/plan.md](docs/plan.md). Folders: [docs/file-structure.md](docs/file-structure.md). Game rules: [docs/game-rules.md](docs/game-rules.md). Progress: [docs/todo.md](docs/todo.md).
@@ -90,7 +120,7 @@ To change the size things are drawn at, edit the variables at the top of
 
 - `npm run dev` starts the website (http://localhost:5173) and the game server (http://localhost:3001) together.
 - `npm run dev:client` starts only the website; `npm run dev:server` only the game server (restarts when you save).
-- `npm start` runs the game server without auto-restart (for hosting).
+- `npm start` runs the game server without auto-restart; after `npm run build` it also serves the website (this is what Render runs).
 - `npm run build` builds the website into `dist/` for hosting.
 - `npm run lint` checks the code for mistakes.
 - `npm run format` tidies the code's formatting.

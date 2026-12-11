@@ -12,6 +12,7 @@ ChessX/
 ├─ eslint.config.js          lint rules (npm run lint)
 ├─ .prettierrc               formatting rules (npm run format)
 ├─ .env.example              template for .env (secrets, never committed)
+├─ render.yaml               Render hosting settings (one free web service)
 ├─ .gitignore
 ├─ README.md
 ├─ .cursor/rules/project.mdc rules for AI in Cursor
