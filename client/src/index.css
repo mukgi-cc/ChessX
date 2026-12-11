@@ -1,0 +1,203 @@
+@import 'tailwindcss';
+@config "../../tailwind.config.js";
+
+/*
+  THEME: every colour, font, corner and glow in the game, in one place.
+  Taken from the Figma main menu card (purple on near-black).
+  Each --color-* here is also a Tailwind class: --color-panel → bg-panel,
+  text-panel, border-panel ... and --radius-control → rounded-control.
+  JavaScript reads the same values with var(--color-...) (see MENU in
+  config/sprites.js), so change a colour here and it changes everywhere.
+  `static` makes Tailwind keep every variable, even ones only used from
+  JavaScript (like the board colours).
+*/
+@theme static {
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  /* Backgrounds, darkest first */
+  --color-ink: #07040d; /* page background */
+  --color-panel: #120a1f; /* panels and cards, top */
+  --color-panel-deep: #0b0712; /* panels, bottom */
+  --color-surface: rgb(255 255 255 / 0.04); /* boxes inside a panel */
+
+  /* Purple accent */
+  --color-accent: #8b5cf6; /* borders, rings */
+  --color-accent-light: #9b5cff; /* primary button, left */
+  --color-accent-dark: #6d28d9; /* primary button, right */
+  --color-accent-soft: #c9b3ff; /* highlighted text, title bottom */
+  --color-glow: rgb(139 92 246 / 0.35);
+  --color-line: rgb(139 92 246 / 0.3); /* thin dividers and inner borders */
+
+  /* Text */
+  --color-text: #f5f0ff; /* main text, title top */
+  --color-text-accent: #e9ddff; /* secondary button text */
+  --color-text-muted: #a99bc6; /* hints and labels */
+
+  /* Alerts */
+  --color-danger: #e5484d; /* check */
+
+  /* Board: two purples from the same hue as the menu, far enough apart
+     that the checker pattern reads at a glance */
+  --color-board-light: #d6c8f5;
+  --color-board-dark: #5f45a0;
+  /* Highlights are gold: the opposite of purple on the colour wheel, so they
+     stand out without fighting the purple UI */
+  --color-board-selected-light: #f3d36b;
+  --color-board-selected-dark: #e2bd4f;
+  --color-board-last-light: #e8deb0;
+  --color-board-last-dark: #9c8650;
+  --color-board-target: rgb(27 16 48 / 0.35); /* legal move dots and rings */
+
+  /* Pieces stay neutral (not purple) so they don't melt into the board.
+     A thin outline keeps each piece readable on both square colours. */
+  --color-piece-white: #faf7ff;
+  --color-piece-white-outline: #1b1030;
+  --color-piece-black: #1b1030;
+  --color-piece-black-outline: #efe6ff;
+
+  /* Rock-paper-scissors hands: light purple outline, near-black inside */
+  --color-hand-fill: #0d0616;
+
+  /* Corners */
+  --radius-panel: 16px;
+  --radius-control: 10px;
+
+  /* Glows */
+  --shadow-glow: 0 0 40px 4px var(--color-glow);
+  --shadow-glow-sm: 0 0 22px var(--color-glow);
+}
+
+/*
+  Sprite sizes. Change these to resize the art everywhere.
+  Defaults match the Figma file (board 640x640, 80x80 squares and pieces,
+  120x180 cards, 160x160 hands). On small screens everything still shrinks
+  to fit.
+*/
+:root {
+  --square-size: 80px;
+  --board-size: calc(var(--square-size) * 8);
+  --piece-scale: 1; /* piece size as a fraction of a square (80/80 = 1) */
+  --card-width: 120; /* cards are plain numbers (in px) so their shape */
+  --card-height: 180; /* can be worked out from width / height */
+  --card-radius: 12px;
+  --hand-size: 160px;
+  --tracker-width: 280px; /* Game Tracker panel, right of the board */
+  --control-height: 48px; /* buttons (the main menu uses 58px) */
+}
+
+@layer base {
+  body {
+    min-height: 100dvh;
+    color: var(--color-text);
+    background: radial-gradient(90% 60% at 50% 0%, rgb(109 40 217 / 0.18), transparent 70%), var(--color-ink);
+    background-attachment: fixed;
+  }
+}
+
+/* Shared building blocks. Use these classes instead of styling each screen. */
+@layer components {
+  /* Near-black card with a purple border and glow (the main menu card). */
+  .panel {
+    border: 1px solid var(--color-accent);
+    border-radius: var(--radius-panel);
+    background:
+      radial-gradient(120% 70% at 50% 110%, var(--color-glow), transparent 60%),
+      linear-gradient(var(--color-panel), var(--color-panel-deep));
+    box-shadow: var(--shadow-glow);
+  }
+
+  /* A box inside a panel. */
+  .panel-section {
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-control);
+    background: var(--color-surface);
+  }
+
+  /* White-to-lavender heading, like CHESSX. */
+  .title-gradient {
+    background-image: linear-gradient(var(--color-text), var(--color-accent-soft));
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 14px var(--color-glow));
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--control-height);
+    padding-inline: 1.5rem;
+    border-radius: var(--radius-control);
+    font-weight: 700;
+    transition:
+      filter 150ms,
+      box-shadow 150ms,
+      transform 100ms;
+  }
+  .btn:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+  .btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  .btn:focus-visible {
+    outline: 2px solid var(--color-accent-soft);
+    outline-offset: 2px;
+  }
+
+  /* Filled purple: the main action on a screen (Play Local). */
+  .btn-primary {
+    color: #fff;
+    background-image: linear-gradient(90deg, var(--color-accent-light), var(--color-accent-dark));
+    box-shadow: var(--shadow-glow-sm);
+  }
+  .btn-primary:hover:not(:disabled) {
+    filter: brightness(1.1);
+  }
+
+  /* Purple outline: everything else (Create Lobby). */
+  .btn-secondary {
+    color: var(--color-text-accent);
+    background: rgb(0 0 0 / 0.3);
+    border: 1px solid var(--color-accent);
+  }
+  .btn-secondary:hover:not(:disabled) {
+    box-shadow: 0 0 18px rgb(139 92 246 / 0.45);
+  }
+
+  /* Fallback chess pieces (text symbols). The outline width scales with the
+     piece's box (cqh), so it looks the same at every size. */
+  .piece-white,
+  .piece-black {
+    paint-order: stroke fill;
+    -webkit-text-stroke-width: 3.5cqh;
+  }
+  .piece-white {
+    color: var(--color-piece-white);
+    -webkit-text-stroke-color: var(--color-piece-white-outline);
+  }
+  .piece-black {
+    color: var(--color-piece-black);
+    -webkit-text-stroke-color: var(--color-piece-black-outline);
+  }
+}
+
+/* Card animations */
+@keyframes card-flip {
+  from {
+    transform: perspective(600px) rotateY(90deg);
+  }
+  to {
+    transform: perspective(600px) rotateY(0);
+  }
+}
+@keyframes card-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 10px 2px rgb(168 85 247 / 0.45);
+  }
+  50% {
+    box-shadow: 0 0 26px 8px rgb(192 132 252 / 0.85);
+  }
+}

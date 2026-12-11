@@ -1,0 +1,47 @@
+---
+description: ChessX project rules
+alwaysApply: true
+---
+
+# ChessX
+
+Chess mixed with Uno. Web game.
+
+## Stack
+
+- Plain JavaScript (ES modules, `.js` / `.jsx`). No TypeScript.
+- React + Vite + Tailwind CSS for the website, in `client/`.
+- Node + Socket.IO for online play, in `server/`.
+- chess.js for chess move rules, wrapped by `shared/chess/engine.js`.
+- ESLint + Prettier for style. No automated tests (the user's choice).
+- ONE `package.json`, at the root. Never add another one.
+
+## Where code goes
+
+Follow `docs/file-structure.md`.
+
+- Game rules go in `shared/` only: no React, no DOM, no network. Both the website and
+  the server import them from `@shared` (alias for `shared/index.js`).
+- Screens in `client/src/screens/`, smaller parts in `client/src/components/`,
+  game state in `client/src/hooks/useGame.js`.
+- Style with Tailwind classes. Board colours are `board-light` / `board-dark`.
+
+## Game rules
+
+- How the game is played is in `docs/game-rules.md`. Read it before touching card or turn logic.
+- Turn and card rules are in `shared/game/turnManager.js` (CardGame); the deck in `shared/cards/deck.js`.
+- Cards can give a player several moves in a row and Reverse swaps sides, so use
+  `engine.move(move, { color })` instead of relying on normal turn order.
+
+## Online play
+
+- Before starting any server/, Socket.io, rooms or invite-link work, read `docs/multiplayer-risks.md` and build every checklist item as part of that work.
+
+## Before finishing a change
+
+- `npm run lint` and `npm run build` must pass; try the change in the browser.
+
+## Git
+
+- Never add `Co-Authored-By` or any other attribution lines to commit messages.
+- Don't commit or push unless asked.

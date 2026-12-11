@@ -1,0 +1,146 @@
+// ChessX turns: draw a card, then do what it says.
+// Rules (MVP – see docs/game-rules.md):
+//   1, 2, 3  – the player makes that many chess moves in a row
+//   Reverse  – players swap colours (the board flips), then the turn passes
+//   Skip     – the player who drew it loses this turn
+//   A move that puts the other king in check ends the turn straight away,
+//   so a king can never be captured.
+//   The game ends on checkmate (the player who gave it wins) or stalemate (draw).
+//
+// Pure game logic, no React and no network, so the server can run the
+// very same rules later.
+
+import { ChessEngine } from '../chess/engine.js';
+import { Deck } from '../cards/deck.js';
+import { CARD_TYPES, WHITE, BLACK, otherColor } from '../constants.js';
+
+const MOVES_FOR = { [CARD_TYPES.ONE]: 1, [CARD_TYPES.TWO]: 2, [CARD_TYPES.THREE]: 3 };
+
+export class CardGame {
+  // white: which player (1 or 2) starts as White and goes first.
+  constructor({ white = 1, random = Math.random } = {}) {
+    this.engine = new ChessEngine();
+    this.deck = new Deck({ random });
+    this.colors = { [white]: WHITE, [white === 1 ? 2 : 1]: BLACK }; // player → colour
+    this.current = white; // player whose turn it is
+    this.phase = 'draw'; // 'draw' | 'move' | 'over'
+    this.card = null; // card drawn this turn (stays on show until the next draw)
+    this.movesLeft = 0;
+    this.result = null; // { reason: 'checkmate' | 'stalemate', winner: 1 | 2 | null }
+    this.lastEvent = null; // short text about what just happened, for the screen
+    this.log = []; // [{ player, color, card, moves: [san], note }] – one entry per turn
+    this.captures = { 1: [], 2: [] }; // pieces each player has taken: [{ type, color }]
+  }
+
+  // ---- reading the game ------------------------------------------------
+
+  colorOf(player) {
+    return this.colors[player];
+  }
+
+  playerOf(color) {
+    return this.colors[1] === color ? 1 : 2;
+  }
+
+  get currentColor() {
+    return this.colorOf(this.current);
+  }
+
+  // Legal moves the current player may make right now (none outside a move phase).
+  moves(square) {
+    if (this.phase !== 'move') return [];
+    return this.engine
+      .moves({ color: this.currentColor, ...(square ? { square } : {}) })
+      .filter((m) => m.captured !== 'k'); // never capture a king
+  }
+
+  targets(square) {
+    return [...new Set(this.moves(square).map((m) => m.to))];
+  }
+
+  // ---- actions ----------------------------------------------------------
+
+  draw() {
+    if (this.phase !== 'draw') return null;
+    if (this.card) this.deck.discard(this.card);
+
+    const card = this.deck.draw();
+    this.card = card;
+    this.log.push({ player: this.current, color: this.currentColor, card, moves: [], note: null });
+
+    if (card.value === CARD_TYPES.REVERSE) {
+      this.colors = { 1: otherColor(this.colors[1]), 2: otherColor(this.colors[2]) };
+      this.lastEvent = 'Reverse! Players swapped sides.';
+      this.log.at(-1).note = 'Swapped sides';
+      this._endTurn();
+    } else if (card.value === CARD_TYPES.SKIP) {
+      this.lastEvent = `Skip! Player ${this.current} loses this turn.`;
+      this.log.at(-1).note = 'Turn skipped';
+      this._endTurn();
+    } else {
+      this.movesLeft = MOVES_FOR[card.value];
+      this.lastEvent = null;
+      this.phase = 'move';
+      // Nothing to move? Then the turn is over.
+      if (this.moves().length === 0) this._endTurn();
+    }
+    return card;
+  }
+
+  // Make one chess move for the current player. Returns the move, or null if not allowed.
+  move(input) {
+    if (this.phase !== 'move') return null;
+    const legal = this.moves();
+    const from = typeof input === 'string' ? null : input.from;
+    const to = typeof input === 'string' ? null : input.to;
+    if (from && !legal.some((m) => m.from === from && m.to === to)) return null;
+
+    const color = this.currentColor;
+    const result = this.engine.move(input, { color });
+    if (!result) return null;
+
+    this.log.at(-1).moves.push(result.san);
+    if (result.captured) this.captures[this.current].push({ type: result.captured, color: otherColor(color) });
+    this.movesLeft -= 1;
+    const them = otherColor(color);
+
+    if (this.engine.isCheckmate(them)) {
+      this.log.at(-1).note = 'Checkmate!';
+      this._finish('checkmate', this.current);
+    } else if (this.engine.inCheck(them)) {
+      this.lastEvent = `Check! Player ${this.current}'s turn ends.`;
+      this.log.at(-1).note = 'Check – turn ended';
+      this._endTurn();
+    } else if (this.movesLeft <= 0 || this.moves().length === 0) {
+      this._endTurn();
+    }
+    return result;
+  }
+
+  // ---- internals -------------------------------------------------------
+
+  _endTurn() {
+    this.movesLeft = 0;
+    this.current = this.current === 1 ? 2 : 1;
+    this.phase = 'draw';
+
+    // Can the next player move at all? If not, the game is over.
+    const color = this.currentColor;
+    if (!this.engine.hasLegalMoves(color)) {
+      const last = this.log.at(-1);
+      if (this.engine.inCheck(color)) {
+        if (last) last.note = 'Checkmate!';
+        this._finish('checkmate', this.current === 1 ? 2 : 1);
+      } else {
+        if (last) last.note = 'Stalemate';
+        this._finish('stalemate', null);
+      }
+    }
+  }
+
+  _finish(reason, winner) {
+    this.phase = 'over';
+    this.movesLeft = 0;
+    this.result = { reason, winner };
+  }
+}

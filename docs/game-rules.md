@@ -1,0 +1,56 @@
+# ChessX game rules
+
+ChessX is chess with Uno cards: each turn, the card you draw decides how many moves you make.
+
+The rules are coded in `shared/game/turnManager.js` (turns) and `shared/cards/deck.js` (the deck).
+
+## Who goes first
+
+Rock-paper-scissors (`shared/game/rps.js`). A tie is played again. The winner plays White and goes first.
+
+## The deck
+
+20 cards: in each of four colours (red, yellow, green, blue) there is one each of
+**1, 2, 3, Reverse and Skip**. No Draw Two, no Wild. The deck is shuffled at the
+start; when it runs out, the used cards are shuffled to make a new deck.
+The number of copies of each card is set in `CARDS_PER_COLOUR` in `shared/cards/deck.js`.
+
+## A turn
+
+1. Draw a card (tap the deck to the left of the board).
+2. Do what it says:
+   - **1, 2 or 3:** make that many chess moves in a row.
+   - **Reverse:** the players swap sides (White becomes Black and Black becomes White)
+     and the board turns over. Then it's the other player's turn.
+   - **Skip:** you lose this turn. It's the other player's turn.
+3. Then it's the other player's turn.
+
+During your moves:
+
+- Only normal legal chess moves are allowed, so you can never leave your own king in check.
+- If one of your moves puts the other king in **check**, your turn ends straight away,
+  even if you had moves left. So a king can never be captured.
+- If you can't move any more, your turn ends.
+
+## How the game ends
+
+Checked after every move:
+
+- **Checkmate:** the player who gives checkmate wins, even in the middle of a turn.
+- **Stalemate:** if the player whose turn it is has no legal move and isn't in check, it's a draw.
+
+## MVP choices (can be changed later)
+
+These weren't in the original plan, so the MVP picks one answer for each:
+
+- Skip = the player who drew it loses their turn.
+- Giving check ends your turn.
+- Reverse gives no moves; the turn passes after the swap.
+- Card colour is only for looks.
+- The deck is a blind draw: no hand of cards to choose from.
+- Rock-paper-scissors tie: play again.
+- No undo.
+
+## Still open
+
+- Online play: accounts and matchmaking, or a room link?

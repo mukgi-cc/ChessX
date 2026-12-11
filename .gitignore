@@ -1,0 +1,15 @@
+# Libraries (reinstall with npm install)
+node_modules/
+
+# Build output
+dist/
+
+# Secrets – .env.example is the template that IS committed
+.env
+.env.*
+!.env.example
+
+# Editor / OS clutter
+.DS_Store
+Thumbs.db
+*.log

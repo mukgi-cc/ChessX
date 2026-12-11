@@ -1,0 +1,35 @@
+import Card from './Card.jsx';
+
+// The cards, to the left of the board (above it on phones).
+// Draw phase: the deck glows – tap it to draw.
+// Move phase: the drawn card is face up, with the moves left under it.
+export default function CardArea({ phase, card, movesLeft, onDraw }) {
+  const drawing = phase === 'draw';
+
+  return (
+    <div className="flex flex-row items-center gap-4 lg:flex-col">
+      <div className="flex flex-col items-center gap-2">
+        <Card onClick={drawing ? onDraw : undefined} glow={drawing} />
+        <span className="text-sm text-text-muted">
+          {drawing ? <span className="font-semibold text-accent-soft">Tap to draw</span> : 'Deck'}
+        </span>
+      </div>
+
+      {card && (
+        <div className="flex flex-col items-center gap-2">
+          {/* key = card id, so each new card plays the flip animation */}
+          <Card key={card.id} card={card} className="animate-[card-flip_0.35s_ease-out]" />
+          <span className="text-sm font-semibold">
+            {phase === 'move' ? (
+              <span className="text-accent-soft">
+                {movesLeft} move{movesLeft === 1 ? '' : 's'} left
+              </span>
+            ) : (
+              <span className="text-text-muted">Last card</span>
+            )}
+          </span>
+        </div>
+      )}
+    </div>
+  );
+}
