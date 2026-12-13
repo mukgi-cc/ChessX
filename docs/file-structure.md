@@ -27,7 +27,7 @@ ChessX/
 │  ├─ index.js               everything is imported from here ('@shared')
 │  ├─ constants.js           colours, start position, online event names
 │  ├─ chess/engine.js        chess moves, check, mate, draws
-│  ├─ cards/deck.js          the deck (20 cards)
+│  ├─ cards/deck.js          the deck (72 cards)
 │  └─ game/
 │     ├─ turnManager.js      turns: draw a card, make moves, Reverse, Skip, game end
 │     └─ rps.js              rock-paper-scissors for who starts

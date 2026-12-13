@@ -10,8 +10,10 @@ Rock-paper-scissors (`shared/game/rps.js`). A tie is played again. The winner pl
 
 ## The deck
 
-20 cards: in each of four colours (red, yellow, green, blue) there is one each of
-**1, 2, 3, Reverse and Skip**. No Draw Two, no Wild. The deck is shuffled at the
+72 cards: each of four colours (red, yellow, green, blue) has six 1s, six 2s,
+three Skips, two 3s and one Reverse. So 1 and 2 are the most common draws (about
+1 in 3 each), Skip about 1 in 6, 3 about 1 in 9, and Reverse is the rarest (about
+1 in 18). No Draw Two, no Wild. The deck is shuffled at the
 start; when it runs out, the used cards are shuffled to make a new deck.
 The number of copies of each card is set in `CARDS_PER_COLOUR` in `shared/cards/deck.js`.
 
