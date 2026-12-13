@@ -1,16 +1,22 @@
-import { useEffect, useRef } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { CARD_FILL, VIBRANIUM, cardSprite } from '../config/sprites.js';
 import Piece from './Piece.jsx';
 
 const NAMES = { w: 'White', b: 'Black' };
 
+// The turn list shows only the newest turns until you ask for all of them,
+// so a long game doesn't redraw hundreds of rows.
+const RECENT_TURNS = 20;
+
 // The side panel to the right of the board (below it on phones):
 // whose turn it is, cards left, captured pieces and every turn so far.
 // Online, `me` is your player number, marked "(you)".
-export default function GameTracker({ phase, current, colors, movesLeft, cardsLeft, captures, log, result, me }) {
+export default memo(function GameTracker({ phase, current, colors, movesLeft, cardsLeft, captures, log, result, me }) {
   const you = (player) => (me === player ? ' (you)' : '');
   const listRef = useRef(null);
   const lastTurn = log.at(-1);
+  const [showAll, setShowAll] = useState(false);
+  const hidden = showAll ? 0 : Math.max(0, log.length - RECENT_TURNS);
 
   // Keep the newest turn in view.
   useEffect(() => {
@@ -60,33 +66,57 @@ export default function GameTracker({ phase, current, colors, movesLeft, cardsLe
       </section>
 
       <section className="flex min-h-0 flex-1 flex-col">
-        <p className="mb-1 text-sm font-semibold">Turns</p>
+        <div className="mb-1 flex items-baseline justify-between text-sm">
+          <p className="font-semibold">Turns</p>
+          {log.length > RECENT_TURNS && (
+            <button
+              type="button"
+              className="text-xs font-semibold text-accent-soft underline-offset-2 hover:underline"
+              onClick={() => setShowAll((s) => !s)}
+            >
+              {showAll ? `Show last ${RECENT_TURNS}` : `Show all ${log.length}`}
+            </button>
+          )}
+        </div>
         <ol
           ref={listRef}
           className="max-h-64 min-h-0 flex-1 space-y-1.5 overflow-y-auto pr-1 text-sm [scrollbar-color:var(--color-accent)_transparent] [scrollbar-width:thin] lg:max-h-none"
         >
           {log.length === 0 && <li className="text-text-muted">No turns yet. Draw a card to start.</li>}
-          {log.map((turn, i) => (
-            <li key={i} className="panel-section flex items-start gap-2 px-2 py-1.5">
-              <span className="w-5 shrink-0 text-right text-text-muted">{i + 1}.</span>
-              <MiniCard card={turn.card} />
-              <span className="min-w-0">
-                <span className="font-semibold">
-                  P{turn.player} ({NAMES[turn.color]})
-                </span>{' '}
-                <span className="text-text-muted">drew {cardSprite(turn.card).alt}</span>
-                {turn.moves.length > 0 && (
-                  <span className="block font-mono text-text-accent">{turn.moves.join(', ')}</span>
-                )}
-                {turn.note && <span className="block font-semibold text-accent-soft">{turn.note}</span>}
-              </span>
-            </li>
+          {log.slice(hidden).map((turn, i) => (
+            <TurnRow
+              key={hidden + i}
+              number={hidden + i + 1}
+              card={turn.card}
+              player={turn.player}
+              color={turn.color}
+              moves={turn.moves.join(', ')}
+              note={turn.note}
+            />
           ))}
         </ol>
       </section>
     </aside>
   );
-}
+});
+
+// One turn in the list. Only redraws when that turn changes (a new move or note).
+const TurnRow = memo(function TurnRow({ number, card, player, color, moves, note }) {
+  return (
+    <li className="panel-section flex items-start gap-2 px-2 py-1.5">
+      <span className="w-5 shrink-0 text-right text-text-muted">{number}.</span>
+      <MiniCard card={card} />
+      <span className="min-w-0">
+        <span className="font-semibold">
+          P{player} ({NAMES[color]})
+        </span>{' '}
+        <span className="text-text-muted">drew {cardSprite(card).alt}</span>
+        {moves && <span className="block font-mono text-text-accent">{moves}</span>}
+        {note && <span className="block font-semibold text-accent-soft">{note}</span>}
+      </span>
+    </li>
+  );
+});
 
 // A tiny version of the drawn card, for the turn list.
 function MiniCard({ card }) {

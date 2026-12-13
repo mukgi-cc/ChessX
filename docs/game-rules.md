@@ -23,7 +23,8 @@ The number of copies of each card is set in `CARDS_PER_COLOUR` in `shared/cards/
 2. Do what it says:
    - **1, 2 or 3:** make that many chess moves in a row.
    - **Reverse:** the players swap sides (White becomes Black and Black becomes White)
-     and the board turns over. Then it's the other player's turn.
+     and the board turns over with a half-turn spin. Then it's the other player's turn.
+     A Reverse is the only thing that turns the board: there is no Flip board button.
    - **Skip:** the other player loses their next turn, so you draw again straight away.
 3. Then it's the other player's turn (except after a Skip).
 

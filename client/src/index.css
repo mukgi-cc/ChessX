@@ -185,6 +185,41 @@
   }
 }
 
+/* Board turning over after a Reverse: the board makes a
+   half turn, shrinking a little at the middle so its corners stay clear of
+   the clocks, while every piece turns back the other way to stay upright.
+   The a-h / 1-8 labels fade out, because they move to the other edges.
+   Length: BOARD_SPIN_MS in screens/GameScreen.jsx. */
+@keyframes board-spin {
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+  50% {
+    transform: rotate(90deg) scale(0.72);
+  }
+  100% {
+    transform: rotate(180deg) scale(1);
+  }
+}
+@keyframes piece-unspin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(-180deg);
+  }
+}
+.board-spinning {
+  animation: board-spin 1s ease-in-out forwards;
+}
+.board-spinning .board-piece {
+  animation: piece-unspin 1s ease-in-out forwards;
+}
+.board-spinning .board-label {
+  opacity: 0;
+  transition: opacity 150ms;
+}
+
 /* Card animations */
 @keyframes card-flip {
   from {
@@ -194,12 +229,60 @@
     transform: perspective(600px) rotateY(0);
   }
 }
-@keyframes card-glow {
+/* The deck's "tap to draw" glow: a glow drawn once behind the card, pulsed
+   by fading it in and out (cheap), instead of animating the box-shadow
+   itself (which repaints the glow every frame). */
+.deck-glow {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--card-radius);
+  box-shadow: 0 0 26px 8px rgb(192 132 252 / 0.85);
+  animation: deck-glow 1.6s ease-in-out infinite;
+  pointer-events: none;
+  will-change: opacity;
+}
+@keyframes deck-glow {
   0%,
   100% {
-    box-shadow: 0 0 10px 2px rgb(168 85 247 / 0.45);
+    opacity: 0.4;
   }
   50% {
-    box-shadow: 0 0 26px 8px rgb(192 132 252 / 0.85);
+    opacity: 1;
+  }
+}
+
+/* Phones and small screens: lighter effects. Big soft glows and blurs are
+   among the slowest things for a phone to draw. */
+@media (max-width: 640px) {
+  body {
+    background-attachment: scroll;
+  }
+  .panel {
+    box-shadow: 0 0 14px var(--color-glow);
+  }
+  .btn-primary {
+    box-shadow: none;
+  }
+  .title-gradient {
+    filter: none;
+  }
+  .card-art [filter] {
+    filter: none;
+  }
+  .deck-glow {
+    box-shadow: 0 0 14px 4px rgb(192 132 252 / 0.85);
+  }
+}
+
+/* People who ask their device for less motion: no pulsing or flipping
+   animations (the board's Reverse spin is skipped in GameScreen.jsx). */
+@media (prefers-reduced-motion: reduce) {
+  .deck-glow {
+    animation: none;
+    opacity: 0.8;
+  }
+  .animate-pulse,
+  [class*='animate-['] {
+    animation: none !important;
   }
 }

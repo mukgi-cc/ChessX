@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import Piece from './Piece.jsx';
 
 const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
@@ -13,11 +14,25 @@ const DARK = 'var(--color-board-dark)';
 // sized in cqw (1cqw = 1% of the board's width). The grid has 8 equal columns
 // AND 8 equal rows with minmax(0, 1fr), so a piece or label can never stretch
 // a row or column: every cell is exactly 1/8 x 1/8 of the board at any size.
-export default function Board({ board, flipped, selected, targets, lastMove, checkSquare, onSquareClick }) {
+//
+// spinning: the board is turning over (see useBoardSpin in GameScreen). The
+// whole board rotates half a turn while each piece turns the other way, so
+// the pieces stay upright. When it ends, `flipped` changes and the board is
+// drawn the new way round with no rotation: it looks exactly the same.
+export default memo(function Board({
+  board,
+  flipped,
+  spinning,
+  selected,
+  targets,
+  lastMove,
+  checkSquare,
+  onSquareClick,
+}) {
   const rows = flipped ? [...board].reverse().map((r) => [...r].reverse()) : board;
 
   return (
-    <div className="panel p-1.5 sm:p-2">
+    <div className={`panel p-1.5 sm:p-2 ${spinning ? 'board-spinning pointer-events-none' : ''}`}>
       <div className="aspect-square w-full overflow-hidden rounded-lg [container-type:size]">
         <div className="grid h-full w-full grid-cols-[repeat(8,minmax(0,1fr))] grid-rows-[repeat(8,minmax(0,1fr))]">
           {rows.flatMap((row, r) =>
@@ -46,7 +61,11 @@ export default function Board({ board, flipped, selected, targets, lastMove, che
                   style={{ background }}
                   className="relative flex min-h-0 min-w-0 items-center justify-center overflow-hidden p-0 select-none"
                 >
-                  {piece && <Piece piece={piece} />}
+                  {piece && (
+                    <span className="board-piece absolute inset-0">
+                      <Piece piece={piece} />
+                    </span>
+                  )}
 
                   {isTarget &&
                     (piece ? (
@@ -57,7 +76,7 @@ export default function Board({ board, flipped, selected, targets, lastMove, che
 
                   {c === 0 && (
                     <span
-                      className="pointer-events-none absolute top-[0.3cqw] left-[0.6cqw] text-[2.2cqw] font-bold"
+                      className="board-label pointer-events-none absolute top-[0.3cqw] left-[0.6cqw] text-[2.2cqw] font-bold"
                       style={{ color: labelColor }}
                     >
                       {rank}
@@ -65,7 +84,7 @@ export default function Board({ board, flipped, selected, targets, lastMove, che
                   )}
                   {r === 7 && (
                     <span
-                      className="pointer-events-none absolute right-[0.6cqw] bottom-[0.3cqw] text-[2.2cqw] font-bold"
+                      className="board-label pointer-events-none absolute right-[0.6cqw] bottom-[0.3cqw] text-[2.2cqw] font-bold"
                       style={{ color: labelColor }}
                     >
                       {FILES[fileIdx]}
@@ -79,4 +98,4 @@ export default function Board({ board, flipped, selected, targets, lastMove, che
       </div>
     </div>
   );
-}
+});

@@ -88,9 +88,28 @@ export function createRoomHandlers(io) {
   function broadcast(room) {
     for (const player of [1, 2]) {
       const s = room.players[player];
-      if (s?.connected) io.to(s.socketId).emit(EVENTS.ROOM_STATE, viewFor(room, player));
+      if (s?.connected) io.to(s.socketId).emit(EVENTS.ROOM_STATE, trimLog(room, s, viewFor(room, player)));
     }
     watchClock(room);
+  }
+
+  // The turn list only grows, so after a player has the whole list once we
+  // send just the newest turn (it may have gained moves or a note) instead of
+  // the full log with every update. The website adds it to the list it has
+  // (useOnline.js). A new game, a rejoin or a new connection gets the whole list.
+  function trimLog(room, seat, view) {
+    const game = room.session?.game;
+    if (!view.game || !game) return view;
+    const full = view.game.log;
+    const sentBefore = seat.logGame === game && seat.logSocket === seat.socketId ? seat.logLength : 0;
+    const from = Math.max(0, Math.min(sentBefore, full.length) - 1);
+    seat.logGame = game;
+    seat.logSocket = seat.socketId;
+    seat.logLength = full.length;
+    if (from === 0) return view;
+    const trimmed = { ...view.game, logFrom: from, logTail: full.slice(from) };
+    delete trimmed.log;
+    return { ...view, game: trimmed };
   }
 
   // The server keeps the time: when the running clock reaches zero, end the
@@ -296,7 +315,7 @@ export function createRoomHandlers(io) {
         }
       }
       clearTimeout(s.graceTimer);
-      Object.assign(s, { socketId: socket.id, connected: true, goneSince: null, graceTimer: null });
+      Object.assign(s, { socketId: socket.id, connected: true, goneSince: null, graceTimer: null, logGame: null });
       enter(socket, room, player);
       broadcast(room);
       return { ok: true, code: room.code, player, token: s.token, stage: room.session?.stage ?? 'waiting' };

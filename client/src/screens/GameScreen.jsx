@@ -9,8 +9,26 @@ import CardArea from '../components/CardArea.jsx';
 import GameTracker from '../components/GameTracker.jsx';
 import ChessClock from '../components/ChessClock.jsx';
 
-// Three buttons fit side by side even on a phone.
-const btn = 'btn w-[min(10rem,calc((100vw-3rem)/3))] px-2';
+// How long the board takes to turn over (the CSS animation in index.css).
+const BOARD_SPIN_MS = 1000;
+
+// The board only turns over when a Reverse swaps the players' colours.
+// Keep showing it the old way round for BOARD_SPIN_MS while it spins, then
+// switch. People who ask their device for less motion get an instant flip.
+function useBoardSpin(flipped) {
+  const [shown, setShown] = useState(flipped);
+  const spinning = shown !== flipped;
+  useEffect(() => {
+    if (!spinning) return;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const timer = setTimeout(() => setShown(flipped), reduce ? 0 : BOARD_SPIN_MS);
+    return () => clearTimeout(timer);
+  }, [spinning, flipped]);
+  return { shownFlipped: shown, spinning };
+}
+
+// The buttons fit side by side even on a phone.
+const btn = 'btn w-[min(10rem,calc((100vw-3rem)/2))] px-2';
 
 // The main game: status, cards (left), board, Game Tracker (right) and controls.
 // Local: `white` says which player (1 or 2) won rock-paper-scissors and starts as White.
@@ -28,9 +46,6 @@ function LocalGame({ goTo, white = 1 }) {
       </button>
       <button type="button" className={`${btn} btn-secondary`} onClick={() => goTo('menu')}>
         Main menu
-      </button>
-      <button type="button" className={`${btn} btn-secondary`} onClick={game.flip}>
-        Flip board
       </button>
     </GameView>
   );
@@ -77,9 +92,6 @@ function OnlineGame({ goTo }) {
       <button type="button" className={`${btn} btn-secondary`} onClick={() => goTo('menu')}>
         Leave
       </button>
-      <button type="button" className={`${btn} btn-secondary`} onClick={game.flip}>
-        Flip board
-      </button>
     </GameView>
   );
 }
@@ -103,16 +115,17 @@ function OnlineNotes({ game }) {
 function GameView({ game, me, children }) {
   const myDraw = game.phase === 'draw' && (!me || game.current === me);
 
-  // Each clock sits on its own player's side of the board: the player whose
-  // pieces are at the top gets the top bar. So Flip board (and the flip after
-  // a Reverse) swaps the bars too.
-  const topColor = game.flipped ? 'w' : 'b';
-  const topPlayer = game.colors[1] === topColor ? 1 : 2;
+  // Each player keeps their own side of the board (a Reverse turns the board
+  // so they still do), so the top clock is always the far player's: Player 2
+  // on a shared screen, your opponent online.
+  const { shownFlipped, spinning } = useBoardSpin(game.flipped);
+  const topPlayer = me === 2 ? 1 : 2;
   const clockFor = (player) => (
     <ChessClock
       player={player}
       color={game.colors[player]}
       ms={game.clock[player]}
+      since={game.clock.since}
       running={game.clock.running === player}
       me={me}
     />
@@ -139,7 +152,8 @@ function GameView({ game, me, children }) {
           <div className="relative">
             <Board
               board={game.board}
-              flipped={game.flipped}
+              flipped={shownFlipped}
+              spinning={spinning}
               selected={game.selected}
               targets={game.targets}
               lastMove={game.lastMove}

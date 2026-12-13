@@ -78,6 +78,13 @@ function connect() {
     if (!entering && room.code !== loadSession()?.code) return; // a room we already left
     const lastRound = room.rps?.last?.round;
     const newReveal = lastRound && lastRound !== state.room?.rps?.last?.round;
+    // The server sends the whole turn list once, then only the newest turn
+    // (logFrom/logTail): put the full list back together here.
+    if (room.game?.logTail) {
+      const { logFrom, logTail, ...game } = room.game;
+      const before = state.room?.game?.log ?? [];
+      room = { ...room, game: { ...game, log: [...before.slice(0, logFrom), ...logTail] } };
+    }
     // receivedAt: when this update arrived, so the running clock can count down from it.
     set({ room, receivedAt: Date.now(), ...(newReveal ? { revealAt: Date.now() } : {}) });
   });

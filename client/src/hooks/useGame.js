@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { CardGame } from '@shared';
 
 // All the game state the screen needs, in one place.
@@ -8,39 +8,59 @@ export default function useGame({ white = 1 } = {}) {
   // One game for the whole match. It changes in place, so after each
   // change we bump `version` to tell React to redraw.
   const [game] = useState(() => new CardGame({ white }));
-  const [, setVersion] = useState(0);
-  const refresh = () => setVersion((v) => v + 1);
+  const [version, setVersion] = useState(0);
+  const refresh = useCallback(() => setVersion((v) => v + 1), []);
 
   const [selected, setSelected] = useState(null);
-  const [manualFlip, setManualFlip] = useState(false);
   const [promotion, setPromotion] = useState(null); // { from, to }
 
-  // Chess clock: redraw a few times a second so the running clock counts
-  // down, and end the game when it reaches zero.
   const over = game.phase === 'over';
+  const running = over ? null : game.current;
+
+  // Chess clock: the clock bars count down on their own (ChessClock.jsx), so
+  // the screen doesn't redraw every tick. Here we only wake up when the
+  // running clock would reach zero, to end the game.
   useEffect(() => {
-    if (over) return;
-    const timer = setInterval(() => {
-      game.checkTime();
-      refresh();
-    }, 250);
-    return () => clearInterval(timer);
-  }, [game, over]);
+    if (!running) return;
+    const timer = setTimeout(
+      () => {
+        game.checkTime();
+        refresh();
+      },
+      game.timeLeft(running) + 20,
+    );
+    return () => clearTimeout(timer);
+  }, [game, running, version, refresh]);
 
-  const engine = game.engine;
-  const history = engine.history();
-  const targets = selected ? game.targets(selected) : [];
+  // Worked out once per change to the game (a draw, a move), not on every redraw.
+  // `version` changes whenever the game does.
+  const state = useMemo(() => {
+    const engine = game.engine;
+    const board = engine.board();
+    return {
+      board,
+      lastMove: engine.history().at(-1),
+      // Highlight any king that's in check.
+      checkSquare: board.flat().find((p) => p && p.type === 'k' && engine.inCheck(p.color))?.square ?? null,
+      inCheck: game.phase !== 'over' && engine.inCheck(game.currentColor),
+      colors: { 1: game.colorOf(1), 2: game.colorOf(2) },
+      // Copies, so screens that only redraw on new data see the change.
+      log: game.log.map((turn) => ({ ...turn })),
+      captures: { 1: [...game.captures[1]], 2: [...game.captures[2]] },
+      clock: {
+        1: game.clock[1],
+        2: game.clock[2],
+        running: game.phase === 'over' ? null : game.current,
+        since: game.clockStartedAt,
+      },
+    };
+  }, [game, version]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Highlight any king that's in check.
-  const checkSquare =
-    engine
-      .board()
-      .flat()
-      .find((p) => p && p.type === 'k' && engine.inCheck(p.color))?.square ?? null;
+  const targets = useMemo(() => (selected ? game.targets(selected) : []), [game, selected, version]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Player 1 sits at the bottom, so the board turns over when Reverse swaps
-  // their colour. "Flip board" turns it over by hand on top of that.
-  const flipped = (game.colorOf(1) === 'b') !== manualFlip;
+  // their colour. Only a Reverse ever turns the board.
+  const flipped = state.colors[1] === 'b';
 
   function clearSelection() {
     setSelected(null);
@@ -55,7 +75,7 @@ export default function useGame({ white = 1 } = {}) {
 
   function selectSquare(square) {
     if (game.phase !== 'move' || promotion) return;
-    const piece = engine.get(square);
+    const piece = game.engine.get(square);
 
     if (selected && targets.includes(square)) {
       const needsPromotion = game.moves(selected).some((m) => m.to === square && m.promotion);
@@ -68,35 +88,31 @@ export default function useGame({ white = 1 } = {}) {
     else setSelected(null);
   }
 
+  // Stays the same function between redraws, so the cards don't redraw for nothing.
+  const draw = useCallback(() => {
+    game.draw();
+    setSelected(null);
+    setPromotion(null);
+    refresh();
+  }, [game, refresh]);
+
   return {
-    board: engine.board(),
+    ...state,
     phase: game.phase, // 'draw' | 'move' | 'over'
     current: game.current, // player whose turn it is (1 or 2)
     currentColor: game.currentColor,
-    colors: { 1: game.colorOf(1), 2: game.colorOf(2) },
-    inCheck: game.phase !== 'over' && engine.inCheck(game.currentColor),
     card: game.card,
     movesLeft: game.movesLeft,
     cardsLeft: game.deck.remaining,
     result: game.result,
-    log: game.log,
-    captures: game.captures,
-    clock: { 1: game.timeLeft(1), 2: game.timeLeft(2), running: over ? null : game.current },
-    lastMove: history.at(-1),
     selected,
     targets,
-    checkSquare,
     flipped,
     promotion,
 
-    draw() {
-      game.draw();
-      clearSelection();
-      refresh();
-    },
+    draw,
     selectSquare,
     promote: (type) => play(promotion.from, promotion.to, type),
     cancelPromotion: () => setPromotion(null),
-    flip: () => setManualFlip((f) => !f),
   };
 }

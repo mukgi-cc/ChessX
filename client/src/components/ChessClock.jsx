@@ -1,3 +1,5 @@
+import { memo, useEffect, useState } from 'react';
+
 const NAMES = { w: 'White', b: 'Black' };
 
 // 4:37 – minutes and seconds, rounded up so the clock shows 0:00 only when
@@ -10,7 +12,20 @@ function formatClock(ms) {
 // One player's clock: a bar as wide as the board, above or below it.
 // Running = bright purple with a green dot. Paused = dimmed with a pause sign.
 // Online, `me` is your player number, so the bars say "You" and "Opponent".
-export default function ChessClock({ player, color, ms, running, me }) {
+//
+// The bar counts itself down: `ms` is the time left at the moment `since`
+// (a Date.now() time), and while it runs only this bar redraws, 4 times a
+// second. The rest of the screen redraws only when the game changes.
+export default memo(function ChessClock({ player, color, ms: msAtSince, since, running, me }) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!running) return;
+    const tick = () => setNow(Date.now());
+    const timer = setInterval(tick, 250);
+    return () => clearInterval(timer);
+  }, [running]);
+  const ms = running ? msAtSince - Math.max(0, now - since) : msAtSince;
+
   const name = me ? (player === me ? 'You' : 'Opponent') : `P${player}`;
   const label = `${name} (${NAMES[color]})`;
 
@@ -37,4 +52,4 @@ export default function ChessClock({ player, color, ms, running, me }) {
       <span className="min-w-[3.5ch] text-right text-2xl font-bold tabular-nums">{formatClock(ms)}</span>
     </div>
   );
-}
+});
