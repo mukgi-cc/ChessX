@@ -34,6 +34,18 @@ During your moves:
   even if you had moves left. So a king can never be captured.
 - If you can't move any more, your turn ends.
 
+## Chess clock
+
+Each player has **5 minutes** for the whole game (`CLOCK_MS` in `shared/constants.js`).
+
+- Only the clock of the player whose turn it is runs. It runs while they draw a card
+  and while they make every move the card gives them.
+- When their turn ends, their clock stops and the other player's clock starts.
+- After a Skip the same player goes again, so their clock just keeps running.
+- Reverse swaps colours, but each player keeps their own clock.
+- Online, the server keeps the time, so a slow connection or a closed tab doesn't stop
+  the clock.
+
 ## How the game ends
 
 Checked after every move:
@@ -41,6 +53,7 @@ Checked after every move:
 - **Checkmate:** the player who gives checkmate wins, even in the middle of a turn.
 - **Stalemate:** if the player whose turn it is has no legal move and isn't in check, it's a draw.
 - **Only kings left:** if a capture leaves just the two kings on the board, it's a draw.
+- **Out of time:** if a player's clock reaches 0:00, they lose and the other player wins.
 
 ## MVP choices (can be changed later)
 

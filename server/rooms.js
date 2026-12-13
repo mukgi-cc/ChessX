@@ -90,9 +90,29 @@ export function createRoomHandlers(io) {
       const s = room.players[player];
       if (s?.connected) io.to(s.socketId).emit(EVENTS.ROOM_STATE, viewFor(room, player));
     }
+    watchClock(room);
+  }
+
+  // The server keeps the time: when the running clock reaches zero, end the
+  // game even if nobody does anything, and tell both players.
+  function watchClock(room) {
+    clearTimeout(room.clockTimer);
+    room.clockTimer = null;
+    const ms = room.session?.msUntilTimeout;
+    if (ms == null) return;
+    room.clockTimer = setTimeout(() => {
+      if (rooms.get(room.code) !== room) return;
+      if (room.session?.checkTime()) {
+        room.lastActivity = Date.now();
+        broadcast(room);
+      } else {
+        watchClock(room);
+      }
+    }, ms + 50);
   }
 
   function closeRoom(room, reason, { except } = {}) {
+    clearTimeout(room.clockTimer);
     for (const player of [1, 2]) {
       const s = room.players[player];
       if (!s) continue;
@@ -229,6 +249,7 @@ export function createRoomHandlers(io) {
         lastActivity: now,
         players: { 1: seat(socket), 2: null },
         session: null,
+        clockTimer: null, // ends the game when the running clock hits zero
       };
       rooms.set(room.code, room);
       enter(socket, room, 1);

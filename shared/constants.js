@@ -6,6 +6,9 @@ export const otherColor = (color) => (color === WHITE ? BLACK : WHITE);
 
 export const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 
+// Chess clock: time each player has for the whole game (5 minutes).
+export const CLOCK_MS = 5 * 60 * 1000;
+
 // The card types in the deck. Number cards give that many chess moves.
 export const CARD_TYPES = Object.freeze({
   ONE: '1',

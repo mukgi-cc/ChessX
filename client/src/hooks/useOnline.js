@@ -78,7 +78,8 @@ function connect() {
     if (!entering && room.code !== loadSession()?.code) return; // a room we already left
     const lastRound = room.rps?.last?.round;
     const newReveal = lastRound && lastRound !== state.room?.rps?.last?.round;
-    set({ room, ...(newReveal ? { revealAt: Date.now() } : {}) });
+    // receivedAt: when this update arrived, so the running clock can count down from it.
+    set({ room, receivedAt: Date.now(), ...(newReveal ? { revealAt: Date.now() } : {}) });
   });
 
   const closed = ({ reason }) => {

@@ -8,19 +8,23 @@
 //   so a king can never be captured.
 //   The game ends on checkmate (the player who gave it wins), stalemate (draw)
 //   or when only the two kings are left (draw).
+//   Chess clock: each player has CLOCK_MS (5 minutes) for the whole game.
+//   Only the current player's clock runs, through drawing and all their moves
+//   (and on into a new turn after a Skip). A player whose clock runs out loses.
 //
 // Pure game logic, no React and no network, so the server can run the
 // very same rules later.
 
 import { ChessEngine } from '../chess/engine.js';
 import { Deck } from '../cards/deck.js';
-import { CARD_TYPES, WHITE, BLACK, otherColor } from '../constants.js';
+import { CARD_TYPES, CLOCK_MS, WHITE, BLACK, otherColor } from '../constants.js';
 
 const MOVES_FOR = { [CARD_TYPES.ONE]: 1, [CARD_TYPES.TWO]: 2, [CARD_TYPES.THREE]: 3 };
 
 export class CardGame {
   // white: which player (1 or 2) starts as White and goes first.
-  constructor({ white = 1, random = Math.random } = {}) {
+  // clockMs: time per player. now: the clock source (tests can pass a fake one).
+  constructor({ white = 1, random = Math.random, clockMs = CLOCK_MS, now = Date.now } = {}) {
     this.engine = new ChessEngine();
     this.deck = new Deck({ random });
     this.colors = { [white]: WHITE, [white === 1 ? 2 : 1]: BLACK }; // player → colour
@@ -28,10 +32,13 @@ export class CardGame {
     this.phase = 'draw'; // 'draw' | 'move' | 'over'
     this.card = null; // card drawn this turn (stays on show until the next draw)
     this.movesLeft = 0;
-    this.result = null; // { reason: 'checkmate' | 'stalemate' | 'kings-only' | 'resign' | 'abandoned', winner: 1 | 2 | null }
+    this.result = null; // { reason: 'checkmate' | 'stalemate' | 'kings-only' | 'timeout' | 'resign' | 'abandoned', winner: 1 | 2 | null }
     this.lastEvent = null; // short text about what just happened, for the screen
     this.log = []; // [{ player, color, card, moves: [san], note }] – one entry per turn
     this.captures = { 1: [], 2: [] }; // pieces each player has taken: [{ type, color }]
+    this._now = now;
+    this.clock = { 1: clockMs, 2: clockMs }; // ms left, as of when the current turn's clock started
+    this.clockStartedAt = now(); // when the current player's clock started running
   }
 
   // ---- reading the game ------------------------------------------------
@@ -46,6 +53,27 @@ export class CardGame {
 
   get currentColor() {
     return this.colorOf(this.current);
+  }
+
+  // Milliseconds `player` has left right now. Only the current player's clock
+  // is running, and no clock runs once the game is over.
+  timeLeft(player, at = this._now()) {
+    if (this.phase === 'over' || player !== this.current) return this.clock[player];
+    return Math.max(0, this.clock[player] - (at - this.clockStartedAt));
+  }
+
+  // Ends the game if the current player's time has run out. Call it
+  // regularly (the screen and the server do); draw() and move() call it too.
+  // Returns true if the game ended on time.
+  checkTime() {
+    if (this.phase === 'over' || this.timeLeft(this.current) > 0) return false;
+    const loser = this.current;
+    const winner = loser === 1 ? 2 : 1;
+    this.lastEvent = `Player ${loser} ran out of time.`;
+    const last = this.log.at(-1);
+    if (last) last.note = `Player ${loser} out of time`;
+    this._finish('timeout', winner);
+    return true;
   }
 
   // Legal moves the current player may make right now (none outside a move phase).
@@ -63,7 +91,7 @@ export class CardGame {
   // ---- actions ----------------------------------------------------------
 
   draw() {
-    if (this.phase !== 'draw') return null;
+    if (this.checkTime() || this.phase !== 'draw') return null;
     if (this.card) this.deck.discard(this.card);
 
     const card = this.deck.draw();
@@ -93,7 +121,7 @@ export class CardGame {
 
   // Make one chess move for the current player. Returns the move, or null if not allowed.
   move(input) {
-    if (this.phase !== 'move') return null;
+    if (this.checkTime() || this.phase !== 'move') return null;
     const legal = this.moves();
     const from = typeof input === 'string' ? null : input.from;
     const to = typeof input === 'string' ? null : input.to;
@@ -142,7 +170,9 @@ export class CardGame {
 
   _endTurn() {
     this.movesLeft = 0;
+    this._stopClock();
     this.current = this.current === 1 ? 2 : 1;
+    this.clockStartedAt = this._now(); // the next player's clock starts
     this.phase = 'draw';
 
     // Can the next player move at all? If not, the game is over.
@@ -167,7 +197,15 @@ export class CardGame {
       .every((p) => !p || p.type === 'k');
   }
 
+  // Take the time used this turn off the current player's clock.
+  _stopClock() {
+    const now = this._now();
+    this.clock[this.current] = this.timeLeft(this.current, now);
+    this.clockStartedAt = now;
+  }
+
   _finish(reason, winner) {
+    if (this.phase !== 'over') this._stopClock();
     this.phase = 'over';
     this.movesLeft = 0;
     this.result = { reason, winner };

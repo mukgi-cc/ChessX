@@ -88,6 +88,18 @@ export class GameSession {
     return ok();
   }
 
+  // Ends the game if the player to move has run out of time.
+  // Returns true if it just ended. rooms.js calls this when the time is up.
+  checkTime() {
+    return this.stage === 'game' && this.game.checkTime();
+  }
+
+  // Milliseconds until the current player's clock runs out, or null if no clock is running.
+  get msUntilTimeout() {
+    if (!this.inProgress) return null;
+    return this.game.timeLeft(this.game.current);
+  }
+
   get inProgress() {
     return this.stage === 'game' && this.game.phase !== 'over';
   }
@@ -145,5 +157,12 @@ function gameView(game) {
     log: game.log,
     captures: game.captures,
     lastMove: last ? { from: last.from, to: last.to } : null,
+    // Time left for each player right now, and whose clock is running. The
+    // website counts the running one down until the next update.
+    clock: {
+      1: game.timeLeft(1),
+      2: game.timeLeft(2),
+      running: game.phase === 'over' ? null : game.current,
+    },
   };
 }

@@ -7,6 +7,7 @@ import StatusBar from '../components/StatusBar.jsx';
 import PromotionPicker from '../components/PromotionPicker.jsx';
 import CardArea from '../components/CardArea.jsx';
 import GameTracker from '../components/GameTracker.jsx';
+import ChessClock from '../components/ChessClock.jsx';
 
 // Three buttons fit side by side even on a phone.
 const btn = 'btn w-[min(10rem,calc((100vw-3rem)/3))] px-2';
@@ -102,6 +103,21 @@ function OnlineNotes({ game }) {
 function GameView({ game, me, children }) {
   const myDraw = game.phase === 'draw' && (!me || game.current === me);
 
+  // Each clock sits on its own player's side of the board: the player whose
+  // pieces are at the top gets the top bar. So Flip board (and the flip after
+  // a Reverse) swaps the bars too.
+  const topColor = game.flipped ? 'w' : 'b';
+  const topPlayer = game.colors[1] === topColor ? 1 : 2;
+  const clockFor = (player) => (
+    <ChessClock
+      player={player}
+      color={game.colors[player]}
+      ms={game.clock[player]}
+      running={game.clock.running === player}
+      me={me}
+    />
+  );
+
   return (
     <>
       <StatusBar
@@ -118,19 +134,23 @@ function GameView({ game, me, children }) {
       <div className="flex w-full flex-col items-center justify-center gap-6 lg:flex-row">
         <CardArea phase={game.phase} canDraw={myDraw} card={game.card} movesLeft={game.movesLeft} onDraw={game.draw} />
 
-        <div className="relative w-full max-w-[min(92vw,var(--board-size),max(280px,100dvh_-_16rem))]">
-          <Board
-            board={game.board}
-            flipped={game.flipped}
-            selected={game.selected}
-            targets={game.targets}
-            lastMove={game.lastMove}
-            checkSquare={game.checkSquare}
-            onSquareClick={game.selectSquare}
-          />
-          {game.promotion && (
-            <PromotionPicker color={game.currentColor} onPick={game.promote} onCancel={game.cancelPromotion} />
-          )}
+        <div className="flex w-full max-w-[min(92vw,var(--board-size),max(280px,100dvh_-_22rem))] flex-col gap-2">
+          {clockFor(topPlayer)}
+          <div className="relative">
+            <Board
+              board={game.board}
+              flipped={game.flipped}
+              selected={game.selected}
+              targets={game.targets}
+              lastMove={game.lastMove}
+              checkSquare={game.checkSquare}
+              onSquareClick={game.selectSquare}
+            />
+            {game.promotion && (
+              <PromotionPicker color={game.currentColor} onPick={game.promote} onCancel={game.cancelPromotion} />
+            )}
+          </div>
+          {clockFor(topPlayer === 1 ? 2 : 1)}
         </div>
 
         <GameTracker

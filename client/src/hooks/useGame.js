@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { CardGame } from '@shared';
 
 // All the game state the screen needs, in one place.
@@ -14,6 +14,18 @@ export default function useGame({ white = 1 } = {}) {
   const [selected, setSelected] = useState(null);
   const [manualFlip, setManualFlip] = useState(false);
   const [promotion, setPromotion] = useState(null); // { from, to }
+
+  // Chess clock: redraw a few times a second so the running clock counts
+  // down, and end the game when it reaches zero.
+  const over = game.phase === 'over';
+  useEffect(() => {
+    if (over) return;
+    const timer = setInterval(() => {
+      game.checkTime();
+      refresh();
+    }, 250);
+    return () => clearInterval(timer);
+  }, [game, over]);
 
   const engine = game.engine;
   const history = engine.history();
@@ -69,6 +81,7 @@ export default function useGame({ white = 1 } = {}) {
     result: game.result,
     log: game.log,
     captures: game.captures,
+    clock: { 1: game.timeLeft(1), 2: game.timeLeft(2), running: over ? null : game.current },
     lastMove: history.at(-1),
     selected,
     targets,

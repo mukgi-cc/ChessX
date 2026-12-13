@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ChessEngine } from '@shared';
 import useOnline, { online } from './useOnline.js';
 
@@ -9,7 +9,7 @@ import useOnline, { online } from './useOnline.js';
 // server, which checks it and sends the new state to both players. If the
 // server says no, `error` says why.
 export default function useOnlineGame() {
-  const { room } = useOnline();
+  const { room, receivedAt } = useOnline();
   const g = room?.game;
   const me = room?.me ?? 1;
 
@@ -21,7 +21,20 @@ export default function useOnlineGame() {
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
 
+  // Chess clock: the server keeps the real time and ends the game when it
+  // runs out. Here we only count the running clock down between updates.
+  const running = g?.clock?.running ?? null;
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!running) return;
+    const timer = setInterval(() => setNow(Date.now()), 250);
+    return () => clearInterval(timer);
+  }, [running]);
+
   if (!g) return null;
+
+  const clock = { 1: g.clock[1], 2: g.clock[2], running };
+  if (running) clock[running] = Math.max(0, clock[running] - Math.max(0, now - receivedAt));
 
   const myColor = g.colors[me];
   const myMove = g.phase === 'move' && g.current === me;
@@ -84,6 +97,7 @@ export default function useOnlineGame() {
     lastEvent: g.lastEvent,
     log: g.log,
     captures: g.captures,
+    clock,
     lastMove: g.lastMove,
     selected: selectedNow,
     targets,

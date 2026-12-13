@@ -4,6 +4,7 @@ const ENDINGS = {
   checkmate: 'Checkmate',
   resign: 'Resigned',
   abandoned: 'Opponent left',
+  timeout: 'Out of time',
 };
 
 // The bar above the board: whose turn it is and what they should do,
