@@ -2,10 +2,12 @@
 // Rules (MVP – see docs/game-rules.md):
 //   1, 2, 3  – the player makes that many chess moves in a row
 //   Reverse  – players swap colours (the board flips), then the turn passes
-//   Skip     – the player who drew it loses this turn
+//   Skip     – the opponent's next turn is skipped, so the player who drew it
+//              draws again
 //   A move that puts the other king in check ends the turn straight away,
 //   so a king can never be captured.
-//   The game ends on checkmate (the player who gave it wins) or stalemate (draw).
+//   The game ends on checkmate (the player who gave it wins), stalemate (draw)
+//   or when only the two kings are left (draw).
 //
 // Pure game logic, no React and no network, so the server can run the
 // very same rules later.
@@ -26,7 +28,7 @@ export class CardGame {
     this.phase = 'draw'; // 'draw' | 'move' | 'over'
     this.card = null; // card drawn this turn (stays on show until the next draw)
     this.movesLeft = 0;
-    this.result = null; // { reason: 'checkmate' | 'stalemate' | 'resign' | 'abandoned', winner: 1 | 2 | null }
+    this.result = null; // { reason: 'checkmate' | 'stalemate' | 'kings-only' | 'resign' | 'abandoned', winner: 1 | 2 | null }
     this.lastEvent = null; // short text about what just happened, for the screen
     this.log = []; // [{ player, color, card, moves: [san], note }] – one entry per turn
     this.captures = { 1: [], 2: [] }; // pieces each player has taken: [{ type, color }]
@@ -74,9 +76,11 @@ export class CardGame {
       this.log.at(-1).note = 'Swapped sides';
       this._endTurn();
     } else if (card.value === CARD_TYPES.SKIP) {
-      this.lastEvent = `Skip! Player ${this.current} loses this turn.`;
-      this.log.at(-1).note = 'Turn skipped';
-      this._endTurn();
+      // The opponent loses their turn, so the same player draws again.
+      const other = this.current === 1 ? 2 : 1;
+      this.lastEvent = `Skip! Player ${other} loses their turn. Player ${this.current} draws again.`;
+      this.log.at(-1).note = `Player ${other} skipped`;
+      this.phase = 'draw';
     } else {
       this.movesLeft = MOVES_FOR[card.value];
       this.lastEvent = null;
@@ -107,6 +111,10 @@ export class CardGame {
     if (this.engine.isCheckmate(them)) {
       this.log.at(-1).note = 'Checkmate!';
       this._finish('checkmate', this.current);
+    } else if (this._onlyKingsLeft()) {
+      this.lastEvent = 'Only the two kings are left. Draw!';
+      this.log.at(-1).note = 'Draw – only kings left';
+      this._finish('kings-only', null);
     } else if (this.engine.inCheck(them)) {
       this.lastEvent = `Check! Player ${this.current}'s turn ends.`;
       this.log.at(-1).note = 'Check – turn ended';
@@ -149,6 +157,14 @@ export class CardGame {
         this._finish('stalemate', null);
       }
     }
+  }
+
+  // True when nothing but the two kings is left on the board.
+  _onlyKingsLeft() {
+    return this.engine
+      .board()
+      .flat()
+      .every((p) => !p || p.type === 'k');
   }
 
   _finish(reason, winner) {

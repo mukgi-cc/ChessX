@@ -19,16 +19,22 @@ export default function Piece({ piece }) {
           className="h-[calc(var(--piece-scale)*100%)] w-[calc(var(--piece-scale)*100%)] object-contain"
         />
       ) : (
-        <span
+        // Drawn as SVG text, not HTML text: some phone browsers ignore
+        // paint-order on HTML text (the outline then covers the fill) or
+        // recolour HTML text in their dark mode, and pieces came out all white.
+        <svg
           role="img"
           aria-label={sprite.alt}
-          className={`text-[calc(var(--piece-scale)*78cqh)] leading-none ${
+          viewBox="0 0 100 100"
+          className={`h-[calc(var(--piece-scale)*100%)] w-[calc(var(--piece-scale)*100%)] overflow-visible ${
             piece.color === 'w' ? 'piece-white' : 'piece-black'
           }`}
         >
-          {sprite.fallback}
-          {TEXT_STYLE}
-        </span>
+          <text x="50" y="50" textAnchor="middle" dominantBaseline="central" fontSize="78">
+            {sprite.fallback}
+            {TEXT_STYLE}
+          </text>
+        </svg>
       )}
     </span>
   );

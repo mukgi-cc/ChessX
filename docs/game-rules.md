@@ -24,8 +24,8 @@ The number of copies of each card is set in `CARDS_PER_COLOUR` in `shared/cards/
    - **1, 2 or 3:** make that many chess moves in a row.
    - **Reverse:** the players swap sides (White becomes Black and Black becomes White)
      and the board turns over. Then it's the other player's turn.
-   - **Skip:** you lose this turn. It's the other player's turn.
-3. Then it's the other player's turn.
+   - **Skip:** the other player loses their next turn, so you draw again straight away.
+3. Then it's the other player's turn (except after a Skip).
 
 During your moves:
 
@@ -40,12 +40,13 @@ Checked after every move:
 
 - **Checkmate:** the player who gives checkmate wins, even in the middle of a turn.
 - **Stalemate:** if the player whose turn it is has no legal move and isn't in check, it's a draw.
+- **Only kings left:** if a capture leaves just the two kings on the board, it's a draw.
 
 ## MVP choices (can be changed later)
 
 These weren't in the original plan, so the MVP picks one answer for each:
 
-- Skip = the player who drew it loses their turn.
+- Skip = the other player loses their next turn (the player who drew it goes again).
 - Giving check ends your turn.
 - Reverse gives no moves; the turn passes after the swap.
 - Card colour is only for looks.

@@ -20,7 +20,7 @@ export default function StatusBar({ phase, current, colors, movesLeft, result, i
   let name;
   let text;
   if (phase === 'over') {
-    if (!result.winner) text = 'Stalemate – draw';
+    if (!result.winner) text = result.reason === 'kings-only' ? 'Only kings left – draw' : 'Stalemate – draw';
     else if (result.reason === 'abandoned' && me === result.winner) text = 'Your opponent left – you win!';
     else text = `${ENDINGS[result.reason] ?? 'Game over'} – ${wins(result.winner)}`;
   } else if (phase === 'draw') {

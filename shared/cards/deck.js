@@ -2,7 +2,7 @@
 // Cards (see CARD_TYPES in shared/constants.js):
 //   1, 2, 3  – make that many chess moves this turn
 //   Reverse  – board flips, players switch sides
-//   Skip     – the player who drew it loses their turn
+//   Skip     – the opponent's next turn is skipped
 // 18 cards in each of the 4 colours (CARD_COLORS) = 72 cards (see CARDS_PER_COLOUR).
 // Colour does nothing yet (MVP). Rules: docs/game-rules.md.
 

@@ -1,0 +1,12 @@
+Feedback:
+Sounds for the game.
+Clear Indications for who's turn. A Blinker could work
+Skip Card should block opponent's move. It currently blocks the card picker
+Leaving and Rejoining an existing lobby is difficult because no one remembers the Invite Code
+Game Displays pure white for all characters on some phones.
+When 2 Kings Remain, Game ends with a Draw.
+Animate the board flipping as a clear Indication that the reverse card has been used.
+
+Features to be added:
+Option to preview last moves by either players
+Timer(Maybe) 

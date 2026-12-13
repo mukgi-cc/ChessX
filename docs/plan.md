@@ -19,7 +19,7 @@ moves you get, and special cards change the board.
 
 - **Number cards 1 to 3:** make that many moves.
 - **Reverse:** the board flips and the players swap sides.
-- **Skip:** the player who drew it loses their turn (MVP choice).
+- **Skip:** the other player loses their next turn, so the player who drew it goes again.
 - Cards come in four colours: red, yellow, green and blue (colour is only for looks in the MVP).
 
 The full MVP rules are in [game-rules.md](game-rules.md).

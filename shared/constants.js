@@ -12,7 +12,7 @@ export const CARD_TYPES = Object.freeze({
   TWO: '2',
   THREE: '3',
   REVERSE: 'reverse', // board flips, players switch sides
-  SKIP: 'skip', // effect not decided yet – see docs/game-rules.md
+  SKIP: 'skip', // the opponent's next turn is skipped
 });
 
 // Every card (except the back) comes in one of these colours.

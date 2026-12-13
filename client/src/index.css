@@ -166,20 +166,22 @@
     box-shadow: 0 0 18px rgb(139 92 246 / 0.45);
   }
 
-  /* Fallback chess pieces (text symbols). The outline width scales with the
-     piece's box (cqh), so it looks the same at every size. */
-  .piece-white,
-  .piece-black {
+  /* Fallback chess pieces (text symbols, drawn as SVG text in Piece.jsx).
+     The outline is drawn first and the fill on top, so each piece keeps its
+     own colour. Sizes are in the piece's 100 x 100 viewBox. */
+  .piece-white text,
+  .piece-black text {
     paint-order: stroke fill;
-    -webkit-text-stroke-width: 3.5cqh;
+    stroke-width: 3.5px;
+    stroke-linejoin: round;
   }
-  .piece-white {
-    color: var(--color-piece-white);
-    -webkit-text-stroke-color: var(--color-piece-white-outline);
+  .piece-white text {
+    fill: var(--color-piece-white);
+    stroke: var(--color-piece-white-outline);
   }
-  .piece-black {
-    color: var(--color-piece-black);
-    -webkit-text-stroke-color: var(--color-piece-black-outline);
+  .piece-black text {
+    fill: var(--color-piece-black);
+    stroke: var(--color-piece-black-outline);
   }
 }
 
