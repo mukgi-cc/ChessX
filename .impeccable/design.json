@@ -1,0 +1,174 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-17T04:10:00Z",
+  "title": "Design System: ChessX",
+  "extensions": {
+    "colorMeta": {
+      "accent": { "role": "primary", "displayName": "Vibranium Violet", "canonical": "#8b5cf6", "tonalRamp": ["#1e0f45", "#2e1773", "#4523a6", "#6d28d9", "#8b5cf6", "#a98bf9", "#c9b3ff", "#ede5ff"] },
+      "accent-light": { "role": "primary", "displayName": "Primary Gradient (left)", "canonical": "#9b5cff" },
+      "accent-dark": { "role": "primary", "displayName": "Primary Gradient (right)", "canonical": "#6d28d9" },
+      "accent-soft": { "role": "primary", "displayName": "Lavender Glow Text", "canonical": "#c9b3ff" },
+      "glow": { "role": "primary", "displayName": "Violet Haze", "canonical": "rgb(139 92 246 / 0.35)" },
+      "board-light": { "role": "secondary", "displayName": "Board Lilac", "canonical": "#d6c8f5" },
+      "board-dark": { "role": "secondary", "displayName": "Board Amethyst", "canonical": "#5f45a0", "tonalRamp": ["#1b1030", "#2a1a4d", "#3d2a6f", "#5f45a0", "#7d66bb", "#a291d3", "#d6c8f5", "#f1ecfc"] },
+      "board-selected-light": { "role": "secondary", "displayName": "Selection Gold", "canonical": "#f3d36b", "tonalRamp": ["#3a2e08", "#5c4a10", "#8a6f1c", "#b8952e", "#e2bd4f", "#f3d36b", "#f8e5a5", "#fdf6dc"] },
+      "board-last-light": { "role": "secondary", "displayName": "Last-Move Brass", "canonical": "#e8deb0" },
+      "board-target": { "role": "secondary", "displayName": "Move Hint Shadow", "canonical": "rgb(27 16 48 / 0.35)" },
+      "card-red": { "role": "tertiary", "displayName": "Red Suit", "canonical": "#D72600" },
+      "card-yellow": { "role": "tertiary", "displayName": "Yellow Suit", "canonical": "#ECD407" },
+      "card-green": { "role": "tertiary", "displayName": "Green Suit", "canonical": "#379711" },
+      "card-blue": { "role": "tertiary", "displayName": "Blue Suit", "canonical": "#0956BF" },
+      "vibranium-bright": { "role": "tertiary", "displayName": "Vibranium Card Metal", "canonical": "#7c3aed" },
+      "ink": { "role": "neutral", "displayName": "Ink", "canonical": "#07040d", "tonalRamp": ["#07040d", "#0b0712", "#120a1f", "#1e1433", "#3a2d55", "#6b5d8a", "#a99bc6", "#f5f0ff"] },
+      "panel": { "role": "neutral", "displayName": "Panel Plum", "canonical": "#120a1f" },
+      "surface": { "role": "neutral", "displayName": "Surface Veil", "canonical": "rgb(255 255 255 / 0.04)" },
+      "line": { "role": "neutral", "displayName": "Divider Line", "canonical": "rgb(139 92 246 / 0.3)" },
+      "text": { "role": "neutral", "displayName": "Moon Text", "canonical": "#f5f0ff" },
+      "text-accent": { "role": "neutral", "displayName": "Lilac Text", "canonical": "#e9ddff" },
+      "text-muted": { "role": "neutral", "displayName": "Dusk Text", "canonical": "#a99bc6" },
+      "danger": { "role": "neutral", "displayName": "Check Red", "canonical": "#e5484d", "tonalRamp": ["#3b0d0f", "#5e1518", "#8a2024", "#b8333a", "#e5484d", "#ec7377", "#f4a9ab", "#fbe1e2"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "CHESSX wordmark: uppercase, gradient and glow." },
+      "headline": { "displayName": "Headline", "purpose": "Screen titles (Who goes first?, Create Lobby); 1.5rem on phones." },
+      "title": { "displayName": "Title", "purpose": "Panel headings (Game Tracker, Promote to)." },
+      "status": { "displayName": "Status", "purpose": "The status bar sentence above the board; 1rem on phones." },
+      "body": { "displayName": "Body", "purpose": "Instructions and notes; 0.875rem inside the tracker." },
+      "label": { "displayName": "Label", "purpose": "Button text and card captions; 0.75rem captions on phones." },
+      "clock": { "displayName": "Clock", "purpose": "Clock time in tabular numerals; 1.25rem on phones." },
+      "code": { "displayName": "Room Code", "purpose": "The room code and its join input." },
+      "card-glyph": { "displayName": "Card Glyph", "purpose": "Values drawn on SVG cards (40px for two-character labels, 16px corners)." }
+    },
+    "shadows": [
+      { "name": "glow", "value": "0 0 40px 4px rgb(139 92 246 / 0.35)", "purpose": "Every .panel; 0 0 14px on phones." },
+      { "name": "glow-sm", "value": "0 0 22px rgb(139 92 246 / 0.35)", "purpose": "Primary buttons, focused inputs, waiting dot; removed from buttons on phones." },
+      { "name": "secondary-hover", "value": "0 0 18px rgb(139 92 246 / 0.45)", "purpose": "Secondary button hover." },
+      { "name": "deck-glow", "value": "0 0 26px 8px rgb(192 132 252 / 0.85)", "purpose": "Deck 'tap to draw' glow, opacity pulsed 0.4–1 over 1.6s; 0 0 14px 4px on phones." },
+      { "name": "hand-selected", "value": "0 0 28px rgb(139 92 246 / 0.55)", "purpose": "The chosen rock-paper-scissors hand." },
+      { "name": "title-glow", "value": "drop-shadow(0 0 14px rgb(139 92 246 / 0.35))", "purpose": "Gradient titles; off on phones." },
+      { "name": "card-lift", "value": "shadow-lg (Tailwind)", "purpose": "Under each playing card, the only dark shadow." }
+    ],
+    "motion": [
+      { "name": "button", "value": "filter 150ms, box-shadow 150ms, transform 100ms", "purpose": "Button hover and 0.98 press scale." },
+      { "name": "card-flip", "value": "0.35s ease-out, perspective(600px) rotateY(90deg → 0)", "purpose": "Each newly drawn card." },
+      { "name": "deck-glow", "value": "1.6s ease-in-out infinite (opacity)", "purpose": "Deck pulse while it is your draw." },
+      { "name": "board-spin", "value": "1s ease-in-out, rotate 0→180deg with scale 0.72 at 50%", "purpose": "Board turning over on Reverse; pieces counter-rotate, labels fade in 150ms. Instant under reduced motion." },
+      { "name": "clock-tick", "value": "250ms interval", "purpose": "Running clock redraw rate." }
+    ],
+    "breakpoints": [
+      { "name": "phone", "value": "below 640px" },
+      { "name": "sm", "value": "640px" },
+      { "name": "lg", "value": "1024px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one main action on a screen (Play Local, New game, Start game).",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Play Local</button>",
+      "css": ".ds-btn { display:inline-flex; align-items:center; justify-content:center; min-height:48px; padding:0 24px; border-radius:10px; border:none; font:700 1rem ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; cursor:pointer; transition:filter 150ms, box-shadow 150ms, transform 100ms; } .ds-btn:active { transform:scale(0.98); } .ds-btn:focus-visible { outline:2px solid #c9b3ff; outline-offset:2px; } .ds-btn-primary { color:#fff; background-image:linear-gradient(90deg, #9b5cff, #6d28d9); box-shadow:0 0 22px rgb(139 92 246 / 0.35); } .ds-btn-primary:hover { filter:brightness(1.1); }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Every other action (Create Lobby, Main menu, Copy link).",
+      "html": "<button class=\"ds-btn ds-btn-secondary\">Create Lobby</button>",
+      "css": ".ds-btn { display:inline-flex; align-items:center; justify-content:center; min-height:48px; padding:0 24px; border-radius:10px; font:700 1rem ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; cursor:pointer; transition:filter 150ms, box-shadow 150ms, transform 100ms; } .ds-btn:active { transform:scale(0.98); } .ds-btn:focus-visible { outline:2px solid #c9b3ff; outline-offset:2px; } .ds-btn-secondary { color:#e9ddff; background:rgb(0 0 0 / 0.3); border:1px solid #8b5cf6; } .ds-btn-secondary:hover { box-shadow:0 0 18px rgb(139 92 246 / 0.45); }"
+    },
+    {
+      "name": "Panel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "The glowing purple-edged surface every screen is built from.",
+      "html": "<div class=\"ds-panel\"><h2 class=\"ds-title\">Game Tracker</h2><div class=\"ds-section\">Player 1 (White) – draw a card</div></div>",
+      "css": ".ds-panel { width:280px; padding:16px; display:flex; flex-direction:column; gap:12px; color:#f5f0ff; font:400 0.875rem ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; border:1px solid #8b5cf6; border-radius:16px; background:radial-gradient(120% 70% at 50% 110%, rgb(139 92 246 / 0.35), transparent 60%), linear-gradient(#120a1f, #0b0712); box-shadow:0 0 40px 4px rgb(139 92 246 / 0.35); } .ds-title { margin:0; text-align:center; font-size:1.125rem; font-weight:900; letter-spacing:0.12em; text-transform:uppercase; background-image:linear-gradient(#f5f0ff, #c9b3ff); -webkit-background-clip:text; background-clip:text; color:transparent; } .ds-section { padding:8px 12px; border:1px solid rgb(139 92 246 / 0.3); border-radius:10px; background:rgb(255 255 255 / 0.04); font-weight:600; }"
+    },
+    {
+      "name": "Status Bar",
+      "kind": "custom",
+      "refersTo": "status-bar",
+      "description": "Whose turn and what to do, above the board; red in check.",
+      "html": "<div class=\"ds-status\"><span class=\"ds-name\">Player 1 (White)</span> – 2 moves left</div><div class=\"ds-status ds-check\">Player 2 (Black) – 1 move left – check!</div>",
+      "css": ".ds-status { margin:0 0 8px; padding:8px 20px; border-radius:10px; text-align:center; font:600 1.125rem ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color:#f5f0ff; background:#120a1f; border:1px solid rgb(139 92 246 / 0.5); } .ds-name { color:#c9b3ff; } .ds-check { border-color:#e5484d; background:rgb(229 72 77 / 0.15); }"
+    },
+    {
+      "name": "Chess Clock",
+      "kind": "custom",
+      "refersTo": "clock-running",
+      "description": "One bar per player; running is filled violet with an emerald dot, paused is dimmed.",
+      "html": "<div class=\"ds-clock ds-run\"><span class=\"ds-dot\"></span><span class=\"ds-who\">P1 (White)</span><span class=\"ds-time\">4:37</span></div><div class=\"ds-clock ds-pause\"><span>❚❚</span><span class=\"ds-who\">P2 (Black)</span><span class=\"ds-time\">5:00</span></div>",
+      "css": ".ds-clock { display:flex; align-items:center; gap:12px; width:360px; height:48px; margin-bottom:8px; padding:0 16px; border-radius:10px; font:600 1rem ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; } .ds-run { color:#fff; background-image:linear-gradient(90deg, #9b5cff, #6d28d9); box-shadow:0 0 22px rgb(139 92 246 / 0.35); } .ds-pause { color:#a99bc6; opacity:0.7; background:rgb(255 255 255 / 0.04); border:1px solid rgb(139 92 246 / 0.3); } .ds-dot { width:10px; height:10px; border-radius:50%; background:#34d399; box-shadow:0 0 8px #34d399; } .ds-time { margin-left:auto; font-size:1.5rem; font-weight:700; font-variant-numeric:tabular-nums; }"
+    },
+    {
+      "name": "Board Squares",
+      "kind": "custom",
+      "refersTo": "board",
+      "description": "Lilac and amethyst squares with gold selection, brass last move, red check and move dots.",
+      "html": "<div class=\"ds-board\"><span class=\"ds-sq ds-l\"></span><span class=\"ds-sq ds-d\"><i class=\"ds-hint\"></i></span><span class=\"ds-sq ds-sel\"></span><span class=\"ds-sq ds-last\"></span><span class=\"ds-sq ds-d\"></span><span class=\"ds-sq ds-l\"><i class=\"ds-hint\"></i></span><span class=\"ds-sq ds-check\"></span><span class=\"ds-sq ds-l\"></span></div>",
+      "css": ".ds-board { display:grid; grid-template-columns:repeat(4, 56px); grid-template-rows:repeat(2, 56px); padding:8px; border:1px solid #8b5cf6; border-radius:16px; background:linear-gradient(#120a1f, #0b0712); box-shadow:0 0 40px 4px rgb(139 92 246 / 0.35); width:max-content; } .ds-sq { position:relative; display:flex; align-items:center; justify-content:center; } .ds-l { background:#d6c8f5; } .ds-d { background:#5f45a0; } .ds-sel { background:#e2bd4f; } .ds-last { background:#e8deb0; } .ds-check { background:#e5484d; } .ds-hint { width:33%; height:33%; border-radius:50%; background:rgb(27 16 48 / 0.35); }"
+    },
+    {
+      "name": "Playing Card",
+      "kind": "custom",
+      "refersTo": "play-card",
+      "description": "The vibranium card: purple metal frame, suit colour inside, tilted glowing oval and big value.",
+      "html": "<div class=\"ds-card\"><div class=\"ds-face\"><div class=\"ds-oval\"></div><span class=\"ds-val\">2</span><span class=\"ds-corner\">2</span></div></div>",
+      "css": ".ds-card { position:relative; width:120px; height:180px; border-radius:12px; padding:3px; background:linear-gradient(135deg, #f3e8ff, #c084fc 35%, #7c3aed 65%, #f3e8ff); box-shadow:0 10px 15px -3px rgb(0 0 0 / 0.4); } .ds-face { position:relative; height:100%; border-radius:10px; overflow:hidden; background:linear-gradient(135deg, #3b0a7a, #14032b 50%, #3b0a7a); padding:7px; box-sizing:border-box; } .ds-face::before { content:''; position:absolute; inset:7px; border-radius:7px; background:#0956BF; } .ds-oval { position:absolute; left:50%; top:50%; width:72px; height:124px; margin:-62px 0 0 -36px; border-radius:50%; background:#14032b; border:3px solid #c084fc; transform:rotate(28deg); box-shadow:0 0 6px #c084fc; } .ds-val { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font:900 56px 'Arial Black', Arial, sans-serif; color:#0956BF; -webkit-text-stroke:2px #fff; } .ds-corner { position:absolute; left:16px; top:12px; font:900 16px 'Arial Black', Arial, sans-serif; color:#fff; }"
+    },
+    {
+      "name": "RPS Hand Tile",
+      "kind": "button",
+      "refersTo": "rps-hand-tile",
+      "description": "Square plum tile holding a rock, paper or scissors hand; glows when hovered or chosen.",
+      "html": "<button class=\"ds-hand\" aria-label=\"Rock\"><svg viewBox=\"0 0 160 160\" width=\"100%\" height=\"100%\"><path d=\"M55 137V118C42 111 34 100 34 85L35 44C35 34 39 28 47 28C54 28 59 32 60 38C60 28 64 23 72 23C79 23 83 28 83 36C84 28 88 25 95 26C103 26 107 32 107 40C110 34 115 33 120 36C125 39 127 45 127 53L126 85C126 101 118 112 106 119V137H55Z\" fill=\"#0d0616\" stroke=\"#c9b3ff\" stroke-width=\"6\" stroke-linejoin=\"round\"/></svg></button>",
+      "css": ".ds-hand { width:160px; height:160px; padding:16px; border-radius:16px; background:#120a1f; border:1px solid rgb(139 92 246 / 0.3); cursor:pointer; transition:all 150ms; } .ds-hand:hover { border-color:#8b5cf6; box-shadow:0 0 18px rgb(139 92 246 / 0.3); } .ds-hand:focus-visible { outline:2px solid #c9b3ff; outline-offset:2px; } .ds-hand:active { transform:scale(0.97); }"
+    },
+    {
+      "name": "Room Code",
+      "kind": "input",
+      "refersTo": "room-code",
+      "description": "The room code display and join input: big tracked mono in a panel section.",
+      "html": "<input class=\"ds-code\" value=\"K7Q2M\" maxlength=\"5\" aria-label=\"Room code\">",
+      "css": ".ds-code { width:320px; padding:12px 16px; text-align:center; font:900 2.5rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing:0.3em; text-transform:uppercase; color:#f5f0ff; background:rgb(255 255 255 / 0.04); border:1px solid rgb(139 92 246 / 0.3); border-radius:10px; outline:none; } .ds-code:focus { border-color:#8b5cf6; box-shadow:0 0 22px rgb(139 92 246 / 0.35); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Vibranium Card Table",
+    "overview": "ChessX is a late-night game table lit from below: near-black purple surfaces, a single violet accent that glows rather than shines, and a chessboard and deck that sit on it like physical objects. Everything that is not the board or the cards is a glowing purple-edged panel on an ink background, so the eye goes straight to the two things that decide a turn: the card you drew and the squares you can move to.\n\nThe one deliberate break from purple is gold. Selection and last-move highlights on the board are gold because it sits opposite violet on the colour wheel, so a highlight never fights the UI around it. The card faces carry four saturated suit colours (red, yellow, green, blue) inside a purple vibranium frame; the colour is decoration only and has no rule meaning. Pieces stay neutral white and near-black with a thin contrasting outline, so they never melt into a purple square.\n\nThe system was taken from a Figma main-menu card (page \"Purple Vibranium Theme\") and is kept in one place: the `@theme` block in `client/src/index.css`. JavaScript and SVG art read the same values through `var(--color-…)`, except the card art palette, which lives in `client/src/config/sprites.js` because it is drawn as SVG.",
+    "keyCharacteristics": [
+      "Dark-only: ink background with a soft violet radial wash from the top; `color-scheme: dark` blocks forced dark mode on phones.",
+      "One accent hue (violet 8b5cf6 family) used for borders, glows, primary buttons and emphasised text.",
+      "Gold board highlights, red for check, emerald dot for the running clock: the only non-purple signals.",
+      "Heavy uppercase, widely tracked headings with a white-to-lavender gradient and glow.",
+      "Soft glows instead of drop shadows; glows are reduced on phones for drawing speed.",
+      "Sprite slots everywhere: pieces, cards and hands fall back to drawn art until image files are dropped into `client/src/assets/`."
+    ],
+    "rules": [
+      { "name": "The One Theme Rule", "body": "Every UI colour is a `--color-*` variable in the `@theme` block of `client/src/index.css`; components never hard-code a hex that already has a token.", "section": "colors" },
+      { "name": "The Gold Opposite Rule", "body": "Board highlights are gold, never purple, so they read instantly against a purple board and a purple UI.", "section": "colors" },
+      { "name": "The Suits Stay On Cards Rule", "body": "Red, yellow, green and blue appear only on card art; they carry no game meaning and never colour UI chrome.", "section": "colors" },
+      { "name": "The Lit-From-Within Rule", "body": "Raise things with violet glow and tonal gradient, never with dark offset shadows.", "section": "elevation" },
+      { "name": "The Phone Diet Rule", "body": "Below 640px every large glow, blur and SVG filter is shrunk or removed, because those are the slowest things for a phone to draw.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do take every colour from the `@theme` block in `client/src/index.css` (`bg-panel`, `text-accent-soft`, `border-line`, `var(--color-…)`).",
+      "Do build screens from `.panel`, `.panel-section`, `.title-gradient`, `.btn`, `.btn-primary` and `.btn-secondary` instead of styling each screen.",
+      "Do keep one primary button per screen and make everything else secondary.",
+      "Do use gold (#f3d36b / #e2bd4f) for board selection and brass for the last move.",
+      "Do size anything inside the board in `cqw` and keep the grid at `repeat(8, minmax(0, 1fr))`.",
+      "Do shrink glows and drop filters below 640px, and honour `prefers-reduced-motion`.",
+      "Do keep controls at least 48px tall (40px for small dialog buttons)."
+    ],
+    "donts": [
+      "Don't add a second accent hue to UI chrome; violet is the only accent.",
+      "Don't use card suit colours (red, yellow, green, blue) outside card art, or give them rule meaning.",
+      "Don't use grey or black offset drop shadows for elevation; glow instead.",
+      "Don't colour pieces purple; they stay #faf7ff and #1b1030 with outlines.",
+      "Don't add a light theme; the game is dark-only.",
+      "Don't animate `box-shadow` every frame; fade a pre-drawn glow's opacity, as `.deck-glow` does."
+    ]
+  }
+}
