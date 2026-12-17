@@ -33,23 +33,26 @@ export default memo(function ChessClock({ player, color, ms: msAtSince, since, r
     <div
       role="timer"
       aria-label={`${label}: ${formatClock(ms)} left${running ? ', running' : ''}`}
-      className={`flex h-12 w-full items-center gap-3 rounded-control px-4 transition-[opacity,background-color] ${
+      className={`flex h-10 w-full items-center gap-2 rounded-control px-3 sm:h-12 sm:gap-3 sm:px-4 transition-[opacity,background-color] ${
         running ? 'btn-primary text-white' : 'panel-section text-text-muted opacity-70'
       }`}
     >
       {running ? (
         <span
           aria-hidden
-          className="h-2.5 w-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_var(--color-emerald-400)]"
+          className="h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-400 shadow-[0_0_8px_var(--color-emerald-400)]"
         />
       ) : (
-        <span aria-hidden className="text-xs">
+        <span aria-hidden className="shrink-0 text-xs">
           ❚❚
         </span>
       )}
-      <span className="font-semibold">{label}</span>
-      <span className="ml-auto text-sm">{running ? 'running' : 'paused'}</span>
-      <span className="min-w-[3.5ch] text-right text-2xl font-bold tabular-nums">{formatClock(ms)}</span>
+      <span className="min-w-0 truncate text-sm font-semibold sm:text-base">{label}</span>
+      {/* "running" / "paused" is left out on narrow phones to save room */}
+      <span className="ml-auto hidden text-sm sm:inline">{running ? 'running' : 'paused'}</span>
+      <span className="ml-auto min-w-[3.5ch] shrink-0 text-right text-xl font-bold tabular-nums sm:ml-0 sm:text-2xl">
+        {formatClock(ms)}
+      </span>
     </div>
   );
 });

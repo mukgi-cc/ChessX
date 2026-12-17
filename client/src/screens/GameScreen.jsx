@@ -144,10 +144,12 @@ function GameView({ game, me, children }) {
       />
       {me && <OnlineNotes game={game} />}
 
-      <div className="flex w-full flex-col items-center justify-center gap-6 lg:flex-row">
+      {/* The cards always sit beside the board (a slim column on phones), with
+          the tracker below. From 1024px wide the tracker joins the row. */}
+      <div className="flex w-full flex-row flex-wrap items-center justify-center gap-3 sm:gap-6 lg:flex-nowrap">
         <CardArea phase={game.phase} canDraw={myDraw} card={game.card} movesLeft={game.movesLeft} onDraw={game.draw} />
 
-        <div className="flex w-full max-w-[min(92vw,var(--board-size),max(280px,100dvh_-_22rem))] flex-col gap-2">
+        <div className="flex w-full max-w-[min(92vw,var(--board-size),max(280px,100dvh_-_22rem))] min-w-0 flex-1 flex-col gap-2">
           {clockFor(topPlayer)}
           <div className="relative">
             <Board

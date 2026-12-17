@@ -33,7 +33,7 @@ export default memo(function GameTracker({ phase, current, colors, movesLeft, ca
   }
 
   return (
-    <aside className="panel flex w-full max-w-[min(92vw,var(--board-size))] flex-col gap-3 p-4 lg:max-h-[calc(min(92vw,var(--board-size),max(280px,100dvh_-_22rem))+7rem)] lg:w-[var(--tracker-width)] lg:self-stretch">
+    <aside className="panel flex w-full max-w-[min(92vw,var(--board-size))] flex-col basis-full lg:basis-auto gap-3 p-4 lg:max-h-[calc(min(92vw,var(--board-size),max(280px,100dvh_-_22rem))+7rem)] lg:w-[var(--tracker-width)] lg:self-stretch">
       <h2 className="title-gradient text-center text-lg font-black tracking-[0.12em] uppercase">Game Tracker</h2>
 
       <section className="panel-section px-3 py-2 text-sm">

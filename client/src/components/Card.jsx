@@ -15,7 +15,7 @@ export default function Card({ card, onClick, selected = false, className = '' }
       type={onClick ? 'button' : undefined}
       onClick={onClick}
       aria-label={onClick ? `${sprite.alt} – tap to draw` : sprite.alt}
-      className={`relative aspect-[var(--card-width)/var(--card-height)] w-[min(calc(var(--card-width)*1px),22vw)] shrink-0 overflow-hidden rounded-[var(--card-radius)] shadow-lg ${
+      className={`relative aspect-[var(--card-width)/var(--card-height)] w-[min(calc(var(--card-width)*1px),20vw)] shrink-0 overflow-hidden rounded-[var(--card-radius)] shadow-lg ${
         selected ? '-translate-y-3 ring-4 ring-accent' : ''
       } ${onClick ? 'cursor-pointer transition-transform hover:-translate-y-1' : ''} ${className}`}
     >
