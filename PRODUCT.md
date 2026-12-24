@@ -16,7 +16,7 @@ ChessX is a two-player chess game whose turns are driven by a blind card draw. I
 
 ## Positioning
 
-Turns are not one chess move each. A blind draw from a fixed deck grants 1, 2, or 3 legal moves, Skip (the other player loses their next turn), or Reverse (the players swap colours and the board turns over). Rock-paper-scissors decides who is White, and a tie is replayed. Card colour is visual only. There is no hand and no Wild. A normal chess site cannot copy that turn structure.
+Turns are not one chess move each. A blind draw from a fixed deck grants 1, 2, or 3 legal moves, Skip (the other player loses their next turn), or Reverse (the players swap colours and the board turns over, each keeping their own time; at most 3 per match). Rock-paper-scissors decides who is White, and a tie is replayed. Card colour is visual only. There is no hand and no Wild. A normal chess site cannot copy that turn structure.
 
 ## Operating Context
 

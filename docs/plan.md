@@ -18,7 +18,7 @@ moves you get, and special cards change the board.
 ## Card rules
 
 - **Number cards 1 to 3:** make that many moves.
-- **Reverse:** the board flips and the players swap sides.
+- **Reverse:** the board flips and the players swap sides. Each keeps their own time. At most 3 per match.
 - **Skip:** the other player loses their next turn, so the player who drew it goes again.
 - Cards come in four colours: red, yellow, green and blue (colour is only for looks in the MVP).
 

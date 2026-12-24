@@ -1,7 +1,8 @@
 // ChessX turns: draw a card, then do what it says.
 // Rules (MVP – see docs/game-rules.md):
 //   1, 2, 3  – the player makes that many chess moves in a row
-//   Reverse  – players swap colours (the board flips), then the turn passes
+//   Reverse  – players swap colours (the board flips), then the turn passes.
+//              At most 3 per match (MAX_REVERSES_PER_MATCH in cards/deck.js)
 //   Skip     – the opponent's next turn is skipped, so the player who drew it
 //              draws again
 //   A move that puts the other king in check ends the turn straight away,
@@ -11,6 +12,7 @@
 //   Chess clock: each player has CLOCK_MS (5 minutes) for the whole game.
 //   Only the current player's clock runs, through drawing and all their moves
 //   (and on into a new turn after a Skip). A player whose clock runs out loses.
+//   The time belongs to the player, not the colour: a Reverse never moves it.
 //
 // Pure game logic, no React and no network, so the server can run the
 // very same rules later.

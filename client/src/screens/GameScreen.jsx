@@ -2,12 +2,15 @@ import { useEffect, useState } from 'react';
 import useGame from '../hooks/useGame.js';
 import useOnlineGame from '../hooks/useOnlineGame.js';
 import useOnline from '../hooks/useOnline.js';
+import useClockSounds from '../hooks/useClockSounds.js';
 import Board from '../components/Board.jsx';
 import StatusBar from '../components/StatusBar.jsx';
 import PromotionPicker from '../components/PromotionPicker.jsx';
 import CardArea from '../components/CardArea.jsx';
 import GameTracker from '../components/GameTracker.jsx';
 import ChessClock from '../components/ChessClock.jsx';
+import SoundButton from '../components/SoundButton.jsx';
+import { CARD_TYPES } from '@shared';
 
 // How long the board takes to turn over (the CSS animation in index.css).
 const BOARD_SPIN_MS = 1000;
@@ -113,6 +116,8 @@ function OnlineNotes({ game }) {
 }
 
 function GameView({ game, me, children }) {
+  useClockSounds(game.clock, me);
+  const justReversed = game.phase === 'draw' && game.log.at(-1)?.card.value === CARD_TYPES.REVERSE;
   const myDraw = game.phase === 'draw' && (!me || game.current === me);
 
   // Each player keeps their own side of the board (a Reverse turns the board
@@ -133,15 +138,18 @@ function GameView({ game, me, children }) {
 
   return (
     <>
-      <StatusBar
-        phase={game.phase}
-        current={game.current}
-        colors={game.colors}
-        movesLeft={game.movesLeft}
-        result={game.result}
-        inCheck={game.inCheck}
-        me={me}
-      />
+      <div className="flex items-center justify-center gap-2">
+        <StatusBar
+          phase={game.phase}
+          current={game.current}
+          colors={game.colors}
+          movesLeft={game.movesLeft}
+          result={game.result}
+          inCheck={game.inCheck}
+          me={me}
+        />
+        <SoundButton />
+      </div>
       {me && <OnlineNotes game={game} />}
 
       {/* The cards always sit beside the board (a slim column on phones), with
@@ -162,6 +170,13 @@ function GameView({ game, me, children }) {
               checkSquare={game.checkSquare}
               onSquareClick={game.selectSquare}
             />
+            {/* Fades out by itself; key = turn number, so each Reverse shows it once */}
+            {justReversed && (
+              <p key={game.log.length} role="status" className="swap-note">
+                <span className="block font-bold text-accent-soft">Colours swapped</span>
+                Each player keeps their own time
+              </p>
+            )}
             {game.promotion && (
               <PromotionPicker color={game.currentColor} onPick={game.promote} onCancel={game.cancelPromotion} />
             )}

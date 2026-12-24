@@ -27,7 +27,7 @@ ChessX/
 │  ├─ index.js               everything is imported from here ('@shared')
 │  ├─ constants.js           colours, start position, online event names
 │  ├─ chess/engine.js        chess moves, check, mate, draws
-│  ├─ cards/deck.js          the deck (72 cards)
+│  ├─ cards/deck.js          the deck (72 cards, at most 3 Reverses per match)
 │  └─ game/
 │     ├─ turnManager.js      turns: draw a card, make moves, Reverse, Skip, game end
 │     └─ rps.js              rock-paper-scissors for who starts
@@ -58,6 +58,7 @@ ChessX/
       │  ├─ CardArea.jsx      deck + drawn card, left of the board
       │  ├─ GameTracker.jsx   side panel: turn, deck, captures, every turn so far
       │  ├─ RpsHand.jsx
+      │  ├─ SoundButton.jsx     sounds on / off
       │  ├─ OnlineStatus.jsx    online: connection lost / opponent left messages
       │  └─ SpriteGallery.jsx   all sprites on one page (/?sprites)
       ├─ config/sprites.js   every piece, card and hand picture + its fallback
@@ -66,7 +67,9 @@ ChessX/
       ├─ hooks/useOnline.js  online room state from the server + actions (create, join, move…)
       ├─ hooks/useOnlineRps.js   online rock-paper-scissors, same shape as useRps
       ├─ hooks/useOnlineGame.js  online game, same shape as useGame
+      ├─ hooks/useClockSounds.js  when to play the turn chime and countdown beeps
       ├─ lib/socket.js       connection to the server
+      ├─ lib/sounds.js       makes the sounds (Web Audio, no files) + remembers mute
       └─ assets/
          ├─ pieces/          piece artwork
          ├─ cards/           card artwork

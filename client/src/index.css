@@ -220,6 +220,35 @@
   transition: opacity 150ms;
 }
 
+/* Message on the board after a Reverse: swapping colours doesn't swap time.
+   Only fades, so it's fine for people who ask for less motion. */
+.swap-note {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 10;
+  width: max-content;
+  max-width: 92%;
+  padding: 0.75rem 1.25rem;
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-control);
+  background: var(--color-panel);
+  text-align: center;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  animation: swap-note 3.5s ease-in-out forwards;
+}
+@keyframes swap-note {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  10%,
+  80% {
+    opacity: 1;
+  }
+}
+
 /* Card animations */
 @keyframes card-flip {
   from {
@@ -265,6 +294,10 @@
   }
   .title-gradient {
     filter: none;
+  }
+  .swap-note {
+    padding: 0.375rem 0.75rem;
+    font-size: 0.8125rem;
   }
   .card-art [filter] {
     filter: none;

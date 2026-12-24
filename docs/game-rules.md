@@ -15,6 +15,10 @@ three Skips, two 3s and one Reverse. So 1 and 2 are the most common draws (about
 1 in 3 each), Skip about 1 in 6, 3 about 1 in 9, and Reverse is the rarest (about
 1 in 18). No Draw Two, no Wild. The deck is shuffled at the
 start; when it runs out, the used cards are shuffled to make a new deck.
+At most **3 Reverse cards** can be drawn per match (`MAX_REVERSES_PER_MATCH` in
+`shared/cards/deck.js`), counted for both players together and through reshuffles.
+After the third, any Reverse left is taken out of the deck. A new match or rematch
+starts the count again.
 The number of copies of each card is set in `CARDS_PER_COLOUR` in `shared/cards/deck.js`.
 
 ## A turn
@@ -43,9 +47,20 @@ Each player has **5 minutes** for the whole game (`CLOCK_MS` in `shared/constant
   and while they make every move the card gives them.
 - When their turn ends, their clock stops and the other player's clock starts.
 - After a Skip the same player goes again, so their clock just keeps running.
-- Reverse swaps colours, but each player keeps their own clock.
+- Reverse swaps colours, but each player keeps their own clock: the time belongs to the
+  person, not the colour. The clock bars show the person first and stay on their side,
+  and a short message on the board says so after each Reverse.
 - Online, the server keeps the time, so a slow connection or a closed tab doesn't stop
   the clock.
+
+### Sounds
+
+- A two-note chime when a turn starts. A Skip gives the same player another draw, so it
+  doesn't chime. Online you only hear your own turns.
+- A soft sound when the running clock passes 1:00 (once) and 0:30 (twice).
+- A beep every second for the last 10 seconds, higher and sharper for the last 3.
+  Online you only hear your own countdown.
+- The speaker button next to the status bar turns sounds off and on, and is remembered on that device.
 
 ## How the game ends
 
