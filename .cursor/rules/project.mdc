@@ -29,7 +29,7 @@ Follow `docs/file-structure.md`.
 ## Game rules
 
 - How the game is played is in `docs/game-rules.md`. Read it before touching card or turn logic.
-- Turn and card rules are in `shared/game/turnManager.js` (CardGame); the deck in `shared/cards/deck.js`.
+- Turn and card rules are in `shared/game/turnManager.js` (CardGame), its states in `shared/game/turnMachine.js`; the deck in `shared/cards/deck.js`.
 - Cards can give a player several moves in a row and Reverse swaps sides, so use
   `engine.move(move, { color })` instead of relying on normal turn order.
 

@@ -1,4 +1,5 @@
 // ChessX turns: draw a card, then do what it says.
+// The states (draw → move → … → over) are in turnMachine.js; this file has the rules.
 // Rules (MVP – see docs/game-rules.md):
 //   1, 2, 3  – the player makes that many chess moves in a row
 //   Reverse  – players swap colours (the board flips), then the turn passes.
@@ -19,9 +20,20 @@
 
 import { ChessEngine } from '../chess/engine.js';
 import { Deck } from '../cards/deck.js';
+import { GAME_EVENTS, TurnMachine } from './turnMachine.js';
 import { CARD_TYPES, CLOCK_MS, WHITE, BLACK, otherColor } from '../constants.js';
 
 const MOVES_FOR = { [CARD_TYPES.ONE]: 1, [CARD_TYPES.TWO]: 2, [CARD_TYPES.THREE]: 3 };
+
+const other = (player) => (player === 1 ? 2 : 1);
+
+// Which kind of move it was, from chess.js's own move flags:
+// c = capture, e = en passant, k / q = castling on either side.
+function moveEvent({ flags }) {
+  if (/[ce]/.test(flags)) return GAME_EVENTS.CAPTURE;
+  if (/[kq]/.test(flags)) return GAME_EVENTS.CASTLE;
+  return GAME_EVENTS.MOVE;
+}
 
 export class CardGame {
   // white: which player (1 or 2) starts as White and goes first.
@@ -29,13 +41,16 @@ export class CardGame {
   constructor({ white = 1, random = Math.random, clockMs = CLOCK_MS, now = Date.now } = {}) {
     this.engine = new ChessEngine();
     this.deck = new Deck({ random });
-    this.colors = { [white]: WHITE, [white === 1 ? 2 : 1]: BLACK }; // player → colour
+    this.colors = { [white]: WHITE, [other(white)]: BLACK }; // player → colour
     this.current = white; // player whose turn it is
-    this.phase = 'draw'; // 'draw' | 'move' | 'over'
+    this._machine = new TurnMachine('draw');
     this.card = null; // card drawn this turn (stays on show until the next draw)
     this.movesLeft = 0;
     this.result = null; // { reason: 'checkmate' | 'stalemate' | 'kings-only' | 'timeout' | 'resign' | 'abandoned', winner: 1 | 2 | null }
     this.lastEvent = null; // short text about what just happened, for the screen
+    // What the last accepted step did: { id, events } (see GAME_EVENTS). The id
+    // goes up by one each time, so the screen can tell a new action from an old one.
+    this.action = { id: 0, events: [] };
     this.log = []; // [{ player, color, card, moves: [san], note }] – one entry per turn
     this.captures = { 1: [], 2: [] }; // pieces each player has taken: [{ type, color }]
     this._now = now;
@@ -44,6 +59,11 @@ export class CardGame {
   }
 
   // ---- reading the game ------------------------------------------------
+
+  // The state of the turn: 'draw' | 'move' | 'over'
+  get phase() {
+    return this._machine.state;
+  }
 
   colorOf(player) {
     return this.colors[player];
@@ -68,22 +88,18 @@ export class CardGame {
   // regularly (the screen and the server do); draw() and move() call it too.
   // Returns true if the game ended on time.
   checkTime() {
-    if (this.phase === 'over' || this.timeLeft(this.current) > 0) return false;
-    const loser = this.current;
-    const winner = loser === 1 ? 2 : 1;
-    this.lastEvent = `Player ${loser} ran out of time.`;
-    const last = this.log.at(-1);
-    if (last) last.note = `Player ${loser} out of time`;
-    this._finish('timeout', winner);
-    return true;
+    if (this.timeLeft(this.current) > 0) return false;
+    return this._step('TIMEOUT', () => {
+      const loser = this.current;
+      this.lastEvent = `Player ${loser} ran out of time.`;
+      this._note(`Player ${loser} out of time`);
+      return this._finish('timeout', other(loser));
+    });
   }
 
   // Legal moves the current player may make right now (none outside a move phase).
   moves(square) {
-    if (this.phase !== 'move') return [];
-    return this.engine
-      .moves({ color: this.currentColor, ...(square ? { square } : {}) })
-      .filter((m) => m.captured !== 'k'); // never capture a king
+    return this.phase === 'move' ? this._legalMoves(square) : [];
   }
 
   targets(square) {
@@ -92,66 +108,23 @@ export class CardGame {
 
   // ---- actions ----------------------------------------------------------
 
+  // Each action goes through the state machine (turnMachine.js), which refuses
+  // it if the game isn't in the right state.
+
+  // Draw a card and do what it says. Returns the card, or null if not allowed.
   draw() {
-    if (this.checkTime() || this.phase !== 'draw') return null;
-    if (this.card) this.deck.discard(this.card);
-
-    const card = this.deck.draw();
-    this.card = card;
-    this.log.push({ player: this.current, color: this.currentColor, card, moves: [], note: null });
-
-    if (card.value === CARD_TYPES.REVERSE) {
-      this.colors = { 1: otherColor(this.colors[1]), 2: otherColor(this.colors[2]) };
-      this.lastEvent = 'Reverse! Players swapped sides.';
-      this.log.at(-1).note = 'Swapped sides';
-      this._endTurn();
-    } else if (card.value === CARD_TYPES.SKIP) {
-      // The opponent loses their turn, so the same player draws again.
-      const other = this.current === 1 ? 2 : 1;
-      this.lastEvent = `Skip! Player ${other} loses their turn. Player ${this.current} draws again.`;
-      this.log.at(-1).note = `Player ${other} skipped`;
-      this.phase = 'draw';
-    } else {
-      this.movesLeft = MOVES_FOR[card.value];
-      this.lastEvent = null;
-      this.phase = 'move';
-      // Nothing to move? Then the turn is over.
-      if (this.moves().length === 0) this._endTurn();
-    }
-    return card;
+    this.checkTime();
+    return this._step('DRAW', () => this._drawCard()) ? this.card : null;
   }
 
   // Make one chess move for the current player. Returns the move, or null if not allowed.
   move(input) {
-    if (this.checkTime() || this.phase !== 'move') return null;
-    const legal = this.moves();
-    const from = typeof input === 'string' ? null : input.from;
-    const to = typeof input === 'string' ? null : input.to;
-    if (from && !legal.some((m) => m.from === from && m.to === to)) return null;
-
-    const color = this.currentColor;
-    const result = this.engine.move(input, { color });
-    if (!result) return null;
-
-    this.log.at(-1).moves.push(result.san);
-    if (result.captured) this.captures[this.current].push({ type: result.captured, color: otherColor(color) });
-    this.movesLeft -= 1;
-    const them = otherColor(color);
-
-    if (this.engine.isCheckmate(them)) {
-      this.log.at(-1).note = 'Checkmate!';
-      this._finish('checkmate', this.current);
-    } else if (this._onlyKingsLeft()) {
-      this.lastEvent = 'Only the two kings are left. Draw!';
-      this.log.at(-1).note = 'Draw – only kings left';
-      this._finish('kings-only', null);
-    } else if (this.engine.inCheck(them)) {
-      this.lastEvent = `Check! Player ${this.current}'s turn ends.`;
-      this.log.at(-1).note = 'Check – turn ended';
-      this._endTurn();
-    } else if (this.movesLeft <= 0 || this.moves().length === 0) {
-      this._endTurn();
-    }
+    this.checkTime();
+    let result = null;
+    this._step('MOVE', () => {
+      result = this._makeMove(input);
+      return result && this._afterMove(result);
+    });
     return result;
   }
 
@@ -159,36 +132,118 @@ export class CardGame {
   // when a player leaves and doesn't come back (reason 'abandoned').
   // Returns false if the game is already over.
   resign(player, reason = 'resign') {
-    if (this.phase === 'over') return false;
-    const winner = player === 1 ? 2 : 1;
-    this.lastEvent = reason === 'resign' ? `Player ${player} resigned.` : `Player ${player} left the game.`;
-    const last = this.log.at(-1);
-    if (last) last.note = reason === 'resign' ? `Player ${player} resigned` : `Player ${player} left`;
-    this._finish(reason, winner);
-    return true;
+    return this._step('RESIGN', () => {
+      this.lastEvent = reason === 'resign' ? `Player ${player} resigned.` : `Player ${player} left the game.`;
+      this._note(reason === 'resign' ? `Player ${player} resigned` : `Player ${player} left`);
+      return this._finish(reason, other(player));
+    });
   }
 
   // ---- internals -------------------------------------------------------
+  // The steps below return the state the game goes to next.
+
+  // Send one input to the state machine. If it's accepted, publish what
+  // happened as a new `action`.
+  _step(input, step) {
+    this._events = [];
+    if (!this._machine.send(input, step)) return false;
+    this.action = { id: this.action.id + 1, events: this._events };
+    return true;
+  }
+
+  _emit(type, details) {
+    this._events.push({ type, ...details });
+  }
+
+  // Add a note to the newest turn in the log.
+  _note(text) {
+    const last = this.log.at(-1);
+    if (last) last.note = text;
+  }
+
+  _drawCard() {
+    if (this.card) this.deck.discard(this.card);
+    const card = this.deck.draw();
+    const player = this.current;
+    this.card = card;
+    this.log.push({ player, color: this.currentColor, card, moves: [], note: null });
+    this._emit(GAME_EVENTS.DRAW, { player, card: card.value });
+
+    if (card.value === CARD_TYPES.REVERSE) {
+      this.colors = { 1: otherColor(this.colors[1]), 2: otherColor(this.colors[2]) };
+      this.lastEvent = 'Reverse! Players swapped sides.';
+      this._note('Swapped sides');
+      return this._endTurn();
+    }
+    if (card.value === CARD_TYPES.SKIP) {
+      // The opponent loses their turn, so the same player draws again.
+      this.lastEvent = `Skip! Player ${other(player)} loses their turn. Player ${player} draws again.`;
+      this._note(`Player ${other(player)} skipped`);
+      return 'draw';
+    }
+    this.movesLeft = MOVES_FOR[card.value];
+    this.lastEvent = null;
+    // Nothing to move? Then the turn is over.
+    return this._legalMoves().length === 0 ? this._endTurn() : 'move';
+  }
+
+  // Play the move on the board. Returns null if it isn't legal.
+  _makeMove(input) {
+    const { from, to } = typeof input === 'string' ? {} : input;
+    if (from && !this._legalMoves().some((m) => m.from === from && m.to === to)) return null;
+    return this.engine.move(input, { color: this.currentColor });
+  }
+
+  _afterMove(result) {
+    const player = this.current;
+    const them = otherColor(this.currentColor);
+
+    this.log.at(-1).moves.push(result.san);
+    if (result.captured) this.captures[player].push({ type: result.captured, color: them });
+    this.movesLeft -= 1;
+    this._emit(moveEvent(result), { player });
+
+    if (this.engine.isCheckmate(them)) {
+      this._note('Checkmate!');
+      return this._finish('checkmate', player);
+    }
+    if (this._onlyKingsLeft()) {
+      this.lastEvent = 'Only the two kings are left. Draw!';
+      this._note('Draw – only kings left');
+      return this._finish('kings-only', null);
+    }
+    if (this.engine.inCheck(them)) {
+      this.lastEvent = `Check! Player ${player}'s turn ends.`;
+      this._note('Check – turn ended');
+      return this._endTurn();
+    }
+    return this.movesLeft <= 0 || this._legalMoves().length === 0 ? this._endTurn() : 'move';
+  }
 
   _endTurn() {
     this.movesLeft = 0;
     this._stopClock();
-    this.current = this.current === 1 ? 2 : 1;
-    this.clockStartedAt = this._now(); // the next player's clock starts
-    this.phase = 'draw';
+    this.current = other(this.current); // the next player's clock starts
 
     // Can the next player move at all? If not, the game is over.
     const color = this.currentColor;
     if (!this.engine.hasLegalMoves(color)) {
-      const last = this.log.at(-1);
       if (this.engine.inCheck(color)) {
-        if (last) last.note = 'Checkmate!';
-        this._finish('checkmate', this.current === 1 ? 2 : 1);
-      } else {
-        if (last) last.note = 'Stalemate';
-        this._finish('stalemate', null);
+        this._note('Checkmate!');
+        return this._finish('checkmate', other(this.current));
       }
+      this._note('Stalemate');
+      return this._finish('stalemate', null);
     }
+    this._emit(GAME_EVENTS.TURN, { player: this.current });
+    return 'draw';
+  }
+
+  // Legal chess moves for the current player, whatever state the game is in.
+  _legalMoves(square) {
+    return this.engine
+      .moves({ color: this.currentColor, ...(square ? { square } : {}) })
+      .filter((m) => m.captured !== 'k'); // never capture a king
   }
 
   // True when nothing but the two kings is left on the board.
@@ -207,9 +262,10 @@ export class CardGame {
   }
 
   _finish(reason, winner) {
-    if (this.phase !== 'over') this._stopClock();
-    this.phase = 'over';
+    this._stopClock();
     this.movesLeft = 0;
     this.result = { reason, winner };
+    this._emit(GAME_EVENTS.OVER, { reason, winner });
+    return 'over';
   }
 }

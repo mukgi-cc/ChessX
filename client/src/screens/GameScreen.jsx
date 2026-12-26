@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import useGame from '../hooks/useGame.js';
 import useOnlineGame from '../hooks/useOnlineGame.js';
 import useOnline from '../hooks/useOnline.js';
-import useClockSounds from '../hooks/useClockSounds.js';
+import useGameSounds from '../hooks/useGameSounds.js';
+import useLowTimeSound from '../hooks/useLowTimeSound.js';
 import Board from '../components/Board.jsx';
 import StatusBar from '../components/StatusBar.jsx';
 import PromotionPicker from '../components/PromotionPicker.jsx';
@@ -116,7 +117,8 @@ function OnlineNotes({ game }) {
 }
 
 function GameView({ game, me, children }) {
-  useClockSounds(game.clock, me);
+  useGameSounds(game.action);
+  useLowTimeSound(game.clock, me);
   const justReversed = game.phase === 'draw' && game.log.at(-1)?.card.value === CARD_TYPES.REVERSE;
   const myDraw = game.phase === 'draw' && (!me || game.current === me);
 

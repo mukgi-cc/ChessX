@@ -85,6 +85,7 @@ export default function useOnlineGame() {
     cardsLeft: g.cardsLeft,
     result: g.result,
     lastEvent: g.lastEvent,
+    action: g.action, // what just happened, for the sounds
     log: g.log,
     captures: g.captures,
     lastMove: g.lastMove,

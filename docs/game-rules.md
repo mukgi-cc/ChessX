@@ -3,6 +3,7 @@
 ChessX is chess with Uno cards: each turn, the card you draw decides how many moves you make.
 
 The rules are coded in `shared/game/turnManager.js` (turns) and `shared/cards/deck.js` (the deck).
+What can happen when (the states of a turn) is one table in `shared/game/turnMachine.js`.
 
 ## Who goes first
 
@@ -39,6 +40,17 @@ During your moves:
   even if you had moves left. So a king can never be captured.
 - If you can't move any more, your turn ends.
 
+### The turn as a state machine
+
+| State  | What can happen             | Where it leads                                                                                        |
+| ------ | --------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `draw` | `DRAW`, `TIMEOUT`, `RESIGN` | 1, 2 or 3 → `move`; Skip → `draw` (same player); Reverse → `draw` (other player); game ended → `over` |
+| `move` | `MOVE`, `TIMEOUT`, `RESIGN` | moves left → `move`; turn ended → `draw` (other player); game ended → `over`                          |
+| `over` | nothing                     | a new match starts a new game                                                                         |
+
+Anything else is refused. Each accepted step reports what happened (`GAME_EVENTS`: card drawn,
+move, capture, castling, turn change, game over), and the sounds are played from that.
+
 ## Chess clock
 
 Each player has **5 minutes** for the whole game (`CLOCK_MS` in `shared/constants.js`).
@@ -55,12 +67,20 @@ Each player has **5 minutes** for the whole game (`CLOCK_MS` in `shared/constant
 
 ### Sounds
 
-- A two-note chime when a turn starts. A Skip gives the same player another draw, so it
-  doesn't chime. Online you only hear your own turns.
-- A soft sound when the running clock passes 1:00 (once) and 0:30 (twice).
-- A beep every second for the last 10 seconds, higher and sharper for the last 3.
-  Online you only hear your own countdown.
-- The speaker button next to the status bar turns sounds off and on, and is remembered on that device.
+Sound files are in `client/src/assets/sfx/`. Both players' actions are heard, online too:
+
+- `Card Draw sfx.mp3`: the deck is clicked and a card is drawn.
+- `move-self.mp3`: a normal chess move.
+- `capture.mp3`: a piece is captured (en passant too), instead of the move sound.
+- `castle.mp3`: a player castles, instead of the move sound.
+
+One sound is only for the player it's about:
+
+- `Sub 1min.mp3`: ticks while your clock is running with less than 1:00 left. It stops when
+  your turn ends and comes back on your next turn. Online your opponent never hears it; on a
+  shared screen it ticks during the turn of whoever is under a minute.
+
+The speaker button next to the status bar turns all sounds off and on, and is remembered on that device.
 
 ## How the game ends
 

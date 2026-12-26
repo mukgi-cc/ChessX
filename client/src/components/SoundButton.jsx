@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { isMuted, setMuted, subscribeMuted } from '../lib/sounds.js';
+import { isMuted, setMuted, subscribeMuted } from '../lib/gameSounds.js';
 
 // Small speaker button: turns the game's sounds off and on.
 export default function SoundButton() {

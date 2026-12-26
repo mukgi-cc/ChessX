@@ -30,6 +30,7 @@ ChessX/
 │  ├─ chess/engine.js        chess moves, check, mate, draws
 │  ├─ cards/deck.js          the deck (72 cards, at most 3 Reverses per match)
 │  └─ game/
+│     ├─ turnMachine.js      the states of a turn (draw, move, over) and what each allows
 │     ├─ turnManager.js      turns: draw a card, make moves, Reverse, Skip, game end
 │     └─ rps.js              rock-paper-scissors for who starts
 ├─ tests/                    automatic tests (npm test), never part of the website
@@ -73,13 +74,15 @@ ChessX/
       ├─ hooks/useOnline.js  online room state from the server + actions (create, join, move…)
       ├─ hooks/useOnlineRps.js   online rock-paper-scissors, same shape as useRps
       ├─ hooks/useOnlineGame.js  online game, same shape as useGame
-      ├─ hooks/useClockSounds.js  when to play the turn chime and countdown beeps
+      ├─ hooks/useGameSounds.js   plays the sound for each draw, move, capture and castling
+      ├─ hooks/useLowTimeSound.js ticking while your own clock is under one minute
       ├─ lib/socket.js       connection to the server
-      ├─ lib/sounds.js       makes the sounds (Web Audio, no files) + remembers mute
+      ├─ lib/gameSounds.js   loads and plays the sound files + remembers mute
       └─ assets/
          ├─ pieces/          piece artwork
          ├─ cards/           card artwork
-         └─ rps/             rock-paper-scissors hands
+         ├─ rps/             rock-paper-scissors hands
+         └─ sfx/             sound files
 ```
 
 ## Where does new code go?
