@@ -24,6 +24,13 @@ export const CARDS_PER_COLOUR = {
   [CARD_TYPES.REVERSE]: 1,
 };
 
+// At most this many Reverse cards can be drawn in one match, counted across
+// both players and through reshuffles. A new match has a new deck, so it
+// starts counting again.
+export const MAX_REVERSES_PER_MATCH = 3;
+
+const isReverse = (card) => card.value === CARD_TYPES.REVERSE;
+
 // Every card in the game, unshuffled. Each card is { id, color, value }.
 export function createCards() {
   let id = 0;
@@ -45,12 +52,16 @@ export function shuffle(cards, random = Math.random) {
 }
 
 // A draw pile and a discard pile. When the draw pile runs out, the
-// discard pile is shuffled to make a new one.
+// discard pile is shuffled to make a new one. After MAX_REVERSES_PER_MATCH
+// Reverse cards, any that are left come out of the deck for good; the other
+// cards stay as they were, so how often they come up compared to each other
+// doesn't change.
 export class Deck {
   constructor({ random = Math.random } = {}) {
     this._random = random;
     this.drawPile = shuffle(createCards(), random);
     this.discardPile = [];
+    this.reversesDrawn = 0;
   }
 
   draw() {
@@ -58,11 +69,24 @@ export class Deck {
       this.drawPile = shuffle(this.discardPile, this._random);
       this.discardPile = [];
     }
-    return this.drawPile.pop();
+    const card = this.drawPile.pop();
+    if (isReverse(card)) {
+      this.reversesDrawn += 1;
+      if (this._reversesUsedUp) {
+        this.drawPile = this.drawPile.filter((c) => !isReverse(c));
+        this.discardPile = this.discardPile.filter((c) => !isReverse(c));
+      }
+    }
+    return card;
   }
 
   discard(card) {
+    if (this._reversesUsedUp && isReverse(card)) return; // out of the game
     this.discardPile.push(card);
+  }
+
+  get _reversesUsedUp() {
+    return this.reversesDrawn >= MAX_REVERSES_PER_MATCH;
   }
 
   get remaining() {

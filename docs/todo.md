@@ -33,6 +33,11 @@ Follows the build order in [plan.md](plan.md).
 - [x] Play from a second device on the same Wi-Fi
 - [ ] Hosting on Render (`render.yaml` ready; create the service from the Render dashboard)
 
+## Automatic tests
+
+- [x] Vitest set up, first tests, and GitHub runs them on every push
+- [ ] Tests for rooms (`server/rooms.js`) and the game screen
+
 ## 6. Polish – not started
 
 - [ ] Mobile polish and a two-device test

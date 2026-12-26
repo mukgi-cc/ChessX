@@ -154,6 +154,7 @@ function gameView(game) {
     cardsLeft: game.deck.remaining,
     result: game.result,
     lastEvent: game.lastEvent,
+    action: game.action, // what just happened, for the sounds
     log: game.log,
     captures: game.captures,
     lastMove: last ? { from: last.from, to: last.to } : null,

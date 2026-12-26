@@ -13,7 +13,7 @@ Chess mixed with Uno. Web game.
 - React + Vite + Tailwind CSS for the website, in `client/`.
 - Node + Socket.IO for online play, in `server/`.
 - chess.js for chess move rules, wrapped by `shared/chess/engine.js`.
-- ESLint + Prettier for style. No automated tests (the user's choice).
+- ESLint + Prettier for style. Vitest for automatic tests, in `tests/` (see `docs/testing.md`).
 - ONE `package.json`, at the root. Never add another one.
 
 ## Where code goes
@@ -29,7 +29,7 @@ Follow `docs/file-structure.md`.
 ## Game rules
 
 - How the game is played is in `docs/game-rules.md`. Read it before touching card or turn logic.
-- Turn and card rules are in `shared/game/turnManager.js` (CardGame); the deck in `shared/cards/deck.js`.
+- Turn and card rules are in `shared/game/turnManager.js` (CardGame), its states in `shared/game/turnMachine.js`; the deck in `shared/cards/deck.js`.
 - Cards can give a player several moves in a row and Reverse swaps sides, so use
   `engine.move(move, { color })` instead of relying on normal turn order.
 
@@ -39,7 +39,8 @@ Follow `docs/file-structure.md`.
 
 ## Before finishing a change
 
-- `npm run lint` and `npm run build` must pass; try the change in the browser.
+- When a game rule changes, add or update its test in `tests/`.
+- `npm run lint`, `npm test` and `npm run build` must pass; try the change in the browser.
 
 ## Git
 

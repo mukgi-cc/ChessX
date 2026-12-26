@@ -105,6 +105,7 @@ export default function useGame({ white = 1 } = {}) {
     movesLeft: game.movesLeft,
     cardsLeft: game.deck.remaining,
     result: game.result,
+    action: game.action, // what just happened, for the sounds
     selected,
     targets,
     flipped,

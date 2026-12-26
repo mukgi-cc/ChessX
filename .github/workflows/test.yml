@@ -1,9 +1,8 @@
+# GitHub runs these steps on its own computer after every push, on any branch.
+# If one step fails, the commit gets a red X and the later steps are skipped.
 name: Test
 
-on:
-  push:
-    branches: [main]
-  pull_request:
+on: push
 
 jobs:
   test:
@@ -16,4 +15,5 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lint
+      - run: npm test
       - run: npm run build

@@ -270,9 +270,11 @@ Gently rounded, never pill-shaped except dots: panels 16px, cards 12px (card art
 
 **Status Bar.** The sentence above the board. Plum fill with 50% violet border; check: red border, 15% red fill; game over: primary gradient, bold white text. The current player's name is lavender.
 
-**Chess Clock.** One bar per player, as wide as the board, above and below it. Running: primary gradient, white text, glowing emerald dot. Paused: surface veil, muted text, ❚❚ mark, 70% opacity. Time is right-aligned in tabular numerals.
+**Chess Clock.** One bar per player, as wide as the board, above and below it. Running: primary gradient, white text, glowing emerald dot. Paused: surface veil, muted text, ❚❚ mark, 70% opacity. The person's name comes first in bold, with "plays White/Black" small beside it: the time belongs to the person, not the colour. Time is right-aligned in tabular numerals.
 
-**Board.** 8×8 grid inside a panel frame (6px padding phone, 8px desktop). Lilac and amethyst squares; gold for selection, brass for last move, red for check. Coordinates are bold, 2.2cqw, in the opposite square colour. Legal empty squares get a one-third dot; captures get a ring. On Reverse the board turns half a turn over 1s (shrinking to 72% at the midpoint) while pieces counter-rotate and coordinates fade; reduced motion flips instantly.
+**Board.** 8×8 grid inside a panel frame (6px padding phone, 8px desktop). Lilac and amethyst squares; gold for selection, brass for last move, red for check. Coordinates are bold, 2.2cqw, in the opposite square colour. Legal empty squares get a one-third dot; captures get a ring. On Reverse the board turns half a turn over 1s (shrinking to 72% at the midpoint) while pieces counter-rotate and coordinates fade; reduced motion flips instantly. A plum note with a violet border ("Colours swapped / Each player keeps their own time") fades in and out over the middle of the board for 3.5s.
+
+**Sound Button.** A 48px square secondary button to the right of the status bar with a line-drawn speaker: waves when on, a cross and muted lilac when off.
 
 **Playing Card.** The signature object: 120×180 (2:3), at most 20vw wide, 12px corners. Drawn as SVG until art exists: a deep-to-mid vibranium gradient body, metallic edge, gloss sweep, a tilted (28°) glowing oval, and the value in Arial Black, big in the middle and small in two opposite corners. The back shows a big white X. The deck lifts 4px on hover and pulses its glow when it is your draw; a newly drawn card flips in over 0.35s. Captions underneath: "Tap to draw" (lavender) / "Deck" (muted), "N moves left" / "Last card".
 

@@ -3,6 +3,7 @@
 ChessX is chess with Uno cards: each turn, the card you draw decides how many moves you make.
 
 The rules are coded in `shared/game/turnManager.js` (turns) and `shared/cards/deck.js` (the deck).
+What can happen when (the states of a turn) is one table in `shared/game/turnMachine.js`.
 
 ## Who goes first
 
@@ -15,6 +16,10 @@ three Skips, two 3s and one Reverse. So 1 and 2 are the most common draws (about
 1 in 3 each), Skip about 1 in 6, 3 about 1 in 9, and Reverse is the rarest (about
 1 in 18). No Draw Two, no Wild. The deck is shuffled at the
 start; when it runs out, the used cards are shuffled to make a new deck.
+At most **3 Reverse cards** can be drawn per match (`MAX_REVERSES_PER_MATCH` in
+`shared/cards/deck.js`), counted for both players together and through reshuffles.
+After the third, any Reverse left is taken out of the deck. A new match or rematch
+starts the count again.
 The number of copies of each card is set in `CARDS_PER_COLOUR` in `shared/cards/deck.js`.
 
 ## A turn
@@ -35,6 +40,17 @@ During your moves:
   even if you had moves left. So a king can never be captured.
 - If you can't move any more, your turn ends.
 
+### The turn as a state machine
+
+| State  | What can happen             | Where it leads                                                                                        |
+| ------ | --------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `draw` | `DRAW`, `TIMEOUT`, `RESIGN` | 1, 2 or 3 → `move`; Skip → `draw` (same player); Reverse → `draw` (other player); game ended → `over` |
+| `move` | `MOVE`, `TIMEOUT`, `RESIGN` | moves left → `move`; turn ended → `draw` (other player); game ended → `over`                          |
+| `over` | nothing                     | a new match starts a new game                                                                         |
+
+Anything else is refused. Each accepted step reports what happened (`GAME_EVENTS`: card drawn,
+move, capture, castling, turn change, game over), and the sounds are played from that.
+
 ## Chess clock
 
 Each player has **5 minutes** for the whole game (`CLOCK_MS` in `shared/constants.js`).
@@ -43,9 +59,28 @@ Each player has **5 minutes** for the whole game (`CLOCK_MS` in `shared/constant
   and while they make every move the card gives them.
 - When their turn ends, their clock stops and the other player's clock starts.
 - After a Skip the same player goes again, so their clock just keeps running.
-- Reverse swaps colours, but each player keeps their own clock.
+- Reverse swaps colours, but each player keeps their own clock: the time belongs to the
+  person, not the colour. The clock bars show the person first and stay on their side,
+  and a short message on the board says so after each Reverse.
 - Online, the server keeps the time, so a slow connection or a closed tab doesn't stop
   the clock.
+
+### Sounds
+
+Sound files are in `client/src/assets/sfx/`. Both players' actions are heard, online too:
+
+- `Card Draw sfx.mp3`: the deck is clicked and a card is drawn.
+- `move-self.mp3`: a normal chess move.
+- `capture.mp3`: a piece is captured (en passant too), instead of the move sound.
+- `castle.mp3`: a player castles, instead of the move sound.
+
+One sound is only for the player it's about:
+
+- `Sub 1min.mp3`: ticks while your clock is running with less than 1:00 left. It stops when
+  your turn ends and comes back on your next turn. Online your opponent never hears it; on a
+  shared screen it ticks during the turn of whoever is under a minute.
+
+The speaker button next to the status bar turns all sounds off and on, and is remembered on that device.
 
 ## How the game ends
 

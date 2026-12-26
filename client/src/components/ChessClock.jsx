@@ -26,13 +26,14 @@ export default memo(function ChessClock({ player, color, ms: msAtSince, since, r
   }, [running]);
   const ms = running ? msAtSince - Math.max(0, now - since) : msAtSince;
 
-  const name = me ? (player === me ? 'You' : 'Opponent') : `P${player}`;
-  const label = `${name} (${NAMES[color]})`;
+  // The clock belongs to the person, so their name comes first. The colour is
+  // a small extra, because a Reverse changes it while the time stays put.
+  const name = me ? (player === me ? 'You' : 'Opponent') : `Player ${player}`;
 
   return (
     <div
       role="timer"
-      aria-label={`${label}: ${formatClock(ms)} left${running ? ', running' : ''}`}
+      aria-label={`${name}, playing ${NAMES[color]}: ${formatClock(ms)} left${running ? ', running' : ''}`}
       className={`flex h-10 w-full items-center gap-2 rounded-control px-3 sm:h-12 sm:gap-3 sm:px-4 transition-[opacity,background-color] ${
         running ? 'btn-primary text-white' : 'panel-section text-text-muted opacity-70'
       }`}
@@ -47,7 +48,8 @@ export default memo(function ChessClock({ player, color, ms: msAtSince, since, r
           ❚❚
         </span>
       )}
-      <span className="min-w-0 truncate text-sm font-semibold sm:text-base">{label}</span>
+      <span className="min-w-0 truncate text-sm font-semibold sm:text-base">{name}</span>
+      <span className="shrink-0 text-xs opacity-80 sm:text-sm">plays {NAMES[color]}</span>
       {/* "running" / "paused" is left out on narrow phones to save room */}
       <span className="ml-auto hidden text-sm sm:inline">{running ? 'running' : 'paused'}</span>
       <span className="ml-auto min-w-[3.5ch] shrink-0 text-right text-xl font-bold tabular-nums sm:ml-0 sm:text-2xl">

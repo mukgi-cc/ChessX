@@ -16,21 +16,28 @@ ChessX/
 ├─ .gitignore
 ├─ README.md
 ├─ .cursor/rules/project.mdc rules for AI in Cursor
-├─ .github/workflows/test.yml  runs lint and build on GitHub
+├─ .github/workflows/test.yml  runs lint, tests and build on GitHub
 ├─ docs/
 │  ├─ plan.md                the project plan and build order
 │  ├─ file-structure.md      this file
 │  ├─ game-rules.md          how ChessX is played
 │  ├─ todo.md                what's done and what's next
+│  ├─ testing.md             how to run and write tests
 │  └─ multiplayer-risks.md   checklist to follow when building online play
 ├─ shared/                   game rules – no React, no network; used by client AND server
 │  ├─ index.js               everything is imported from here ('@shared')
 │  ├─ constants.js           colours, start position, online event names
 │  ├─ chess/engine.js        chess moves, check, mate, draws
-│  ├─ cards/deck.js          the deck (72 cards)
+│  ├─ cards/deck.js          the deck (72 cards, at most 3 Reverses per match)
 │  └─ game/
+│     ├─ turnMachine.js      the states of a turn (draw, move, over) and what each allows
 │     ├─ turnManager.js      turns: draw a card, make moves, Reverse, Skip, game end
 │     └─ rps.js              rock-paper-scissors for who starts
+├─ tests/                    automatic tests (npm test), never part of the website
+│  ├─ helpers.js             gameWithCards(): a game where you choose the cards
+│  ├─ shared/                tests of the game rules
+│  ├─ server/                tests of the online match checks
+│  └─ client/                tests of the screens
 ├─ server/                   online play (Node + Socket.IO)
 │  ├─ index.js               starts the server (Express + Socket.IO, CORS, limits, shutdown)
 │  ├─ rooms.js               create / join / rejoin / leave rooms, room codes, clean-up
@@ -58,6 +65,7 @@ ChessX/
       │  ├─ CardArea.jsx      deck + drawn card, left of the board
       │  ├─ GameTracker.jsx   side panel: turn, deck, captures, every turn so far
       │  ├─ RpsHand.jsx
+      │  ├─ SoundButton.jsx     sounds on / off
       │  ├─ OnlineStatus.jsx    online: connection lost / opponent left messages
       │  └─ SpriteGallery.jsx   all sprites on one page (/?sprites)
       ├─ config/sprites.js   every piece, card and hand picture + its fallback
@@ -66,11 +74,15 @@ ChessX/
       ├─ hooks/useOnline.js  online room state from the server + actions (create, join, move…)
       ├─ hooks/useOnlineRps.js   online rock-paper-scissors, same shape as useRps
       ├─ hooks/useOnlineGame.js  online game, same shape as useGame
+      ├─ hooks/useGameSounds.js   plays the sound for each draw, move, capture and castling
+      ├─ hooks/useLowTimeSound.js ticking while your own clock is under one minute
       ├─ lib/socket.js       connection to the server
+      ├─ lib/gameSounds.js   loads and plays the sound files + remembers mute
       └─ assets/
          ├─ pieces/          piece artwork
          ├─ cards/           card artwork
-         └─ rps/             rock-paper-scissors hands
+         ├─ rps/             rock-paper-scissors hands
+         └─ sfx/             sound files
 ```
 
 ## Where does new code go?
