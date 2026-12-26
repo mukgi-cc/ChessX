@@ -4,7 +4,7 @@ Chess mixed with Uno. Work in progress.
 
 ## Play it
 
-You need [Node.js](https://nodejs.org) (version 22 or newer).
+You need [Node.js](https://nodejs.org) (version 22.12 or newer).
 
 ```
 npm install
@@ -71,7 +71,8 @@ one address. The settings are in `render.yaml`.
    Send that to your friends: one of you clicks **Create Lobby**, the other **Join Lobby**.
 
 Nothing else to set: the website and the server share the same address, so `CLIENT_URL` and
-`VITE_SERVER_URL` aren't needed on Render. Every push to `main` deploys again.
+`VITE_SERVER_URL` aren't needed on Render. Every push to `main` deploys again
+once the automatic tests pass on GitHub.
 
 Good to know about the free plan:
 
@@ -122,5 +123,6 @@ To change the size things are drawn at, edit the variables at the top of
 - `npm run dev:client` starts only the website; `npm run dev:server` only the game server (restarts when you save).
 - `npm start` runs the game server without auto-restart; after `npm run build` it also serves the website (this is what Render runs).
 - `npm run build` builds the website into `dist/` for hosting.
+- `npm test` runs the automatic tests once; `npm run test:watch` runs them again each time you save. Guide: [docs/testing.md](docs/testing.md).
 - `npm run lint` checks the code for mistakes.
 - `npm run format` tidies the code's formatting.

@@ -16,12 +16,13 @@ ChessX/
 ├─ .gitignore
 ├─ README.md
 ├─ .cursor/rules/project.mdc rules for AI in Cursor
-├─ .github/workflows/test.yml  runs lint and build on GitHub
+├─ .github/workflows/test.yml  runs lint, tests and build on GitHub
 ├─ docs/
 │  ├─ plan.md                the project plan and build order
 │  ├─ file-structure.md      this file
 │  ├─ game-rules.md          how ChessX is played
 │  ├─ todo.md                what's done and what's next
+│  ├─ testing.md             how to run and write tests
 │  └─ multiplayer-risks.md   checklist to follow when building online play
 ├─ shared/                   game rules – no React, no network; used by client AND server
 │  ├─ index.js               everything is imported from here ('@shared')
@@ -31,6 +32,11 @@ ChessX/
 │  └─ game/
 │     ├─ turnManager.js      turns: draw a card, make moves, Reverse, Skip, game end
 │     └─ rps.js              rock-paper-scissors for who starts
+├─ tests/                    automatic tests (npm test), never part of the website
+│  ├─ helpers.js             gameWithCards(): a game where you choose the cards
+│  ├─ shared/                tests of the game rules
+│  ├─ server/                tests of the online match checks
+│  └─ client/                tests of the screens
 ├─ server/                   online play (Node + Socket.IO)
 │  ├─ index.js               starts the server (Express + Socket.IO, CORS, limits, shutdown)
 │  ├─ rooms.js               create / join / rejoin / leave rooms, room codes, clean-up
