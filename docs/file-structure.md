@@ -23,6 +23,7 @@ ChessX/
 │  ├─ game-rules.md          how ChessX is played
 │  ├─ todo.md                what's done and what's next
 │  ├─ testing.md             how to run and write tests
+│  ├─ bug-log.md             bugs the tests found, and how each was fixed
 │  └─ multiplayer-risks.md   checklist to follow when building online play
 ├─ shared/                   game rules – no React, no network; used by client AND server
 │  ├─ index.js               everything is imported from here ('@shared')
