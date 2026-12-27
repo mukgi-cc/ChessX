@@ -3,8 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <!-- The game is dark already: stops phone browsers' forced dark mode from recolouring it -->
+    <!-- The game is dark already. These stop browsers' forced dark mode and the
+         Dark Reader extension from recolouring it. tests/client/colours.test.jsx
+         fails if one goes missing. -->
     <meta name="color-scheme" content="dark" />
+    <meta name="darkreader-lock" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>ChessX</title>
   </head>

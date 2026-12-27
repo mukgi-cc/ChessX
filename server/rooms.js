@@ -8,7 +8,7 @@
 // - room creation, failed joins and events per connection are rate-limited.
 
 import { randomInt, randomUUID } from 'node:crypto';
-import { EVENTS, CLOSE_REASONS, ROOM_CODE_ALPHABET, ROOM_CODE_LENGTH } from '../shared/index.js';
+import { EVENTS, CLOSE_REASONS, ROOM_CODE_ALPHABET, ROOM_CODE_LENGTH, otherPlayer } from '../shared/index.js';
 import { GameSession } from './gameSession.js';
 
 const SECOND = 1000;
@@ -64,7 +64,6 @@ function addHit(key) {
   windows.set(key, list);
 }
 
-const other = (player) => (player === 1 ? 2 : 1);
 const fail = (error) => ({ ok: false, error });
 
 // ---- rooms ----------------------------------------------------------------
@@ -74,7 +73,7 @@ function seat(socket) {
 }
 
 function viewFor(room, player) {
-  const opponent = room.players[other(player)];
+  const opponent = room.players[otherPlayer(player)];
   return {
     code: room.code,
     me: player,

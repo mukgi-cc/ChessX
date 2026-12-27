@@ -5,6 +5,7 @@ export {
   BLACK,
   START_FEN,
   otherColor,
+  otherPlayer,
   CARD_TYPES,
   CARD_COLORS,
   CLOCK_MS,

@@ -1,4 +1,5 @@
 import Piece from './Piece.jsx';
+import SquareArt from './SquareArt.jsx';
 
 // Shown over the board when a pawn reaches the last rank.
 export default function PromotionPicker({ color, onPick, onCancel }) {
@@ -12,8 +13,9 @@ export default function PromotionPicker({ color, onPick, onCancel }) {
               key={type}
               type="button"
               onClick={() => onPick(type)}
-              className="relative h-14 w-14 rounded-control bg-board-light transition hover:shadow-[0_0_18px_rgb(139_92_246/0.6)] hover:ring-3 hover:ring-accent sm:h-16 sm:w-16"
+              className="relative h-14 w-14 rounded-control transition hover:shadow-[0_0_18px_rgb(139_92_246/0.6)] hover:ring-3 hover:ring-accent sm:h-16 sm:w-16"
             >
+              <SquareArt name="light" className="rounded-control" />
               <Piece piece={{ type, color }} />
             </button>
           ))}

@@ -41,7 +41,7 @@ export default function useGame({ white = 1 } = {}) {
       board,
       lastMove: engine.history().at(-1),
       // Highlight any king that's in check.
-      checkSquare: board.flat().find((p) => p && p.type === 'k' && engine.inCheck(p.color))?.square ?? null,
+      checkSquare: engine.checkedKing(),
       inCheck: game.phase !== 'over' && engine.inCheck(game.currentColor),
       colors: { 1: game.colorOf(1), 2: game.colorOf(2) },
       // Copies, so screens that only redraw on new data see the change.

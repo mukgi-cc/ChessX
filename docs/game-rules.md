@@ -11,20 +11,20 @@ Rock-paper-scissors (`shared/game/rps.js`). A tie is played again. The winner pl
 
 ## The deck
 
-72 cards: each of four colours (red, yellow, green, blue) has six 1s, six 2s,
-three Skips, two 3s and one Reverse. So 1 and 2 are the most common draws (about
-1 in 3 each), Skip about 1 in 6, 3 about 1 in 9, and Reverse is the rarest (about
-1 in 18). No Draw Two, no Wild. The deck is shuffled at the
+66 cards: each of four colours (red, yellow, green, blue) has six 1s, six 2s,
+two 3s and one Reverse, plus **6 Skips** in the whole deck (two red, two yellow, one
+green, one blue). So 1 and 2 are the most common draws (a bit more than 1 in 3 each),
+3 about 1 in 8, Skip 1 in 11, and Reverse is the rarest (about 1 in 17). No Draw Two, no Wild. The deck is shuffled at the
 start; when it runs out, the used cards are shuffled to make a new deck.
 At most **3 Reverse cards** can be drawn per match (`MAX_REVERSES_PER_MATCH` in
 `shared/cards/deck.js`), counted for both players together and through reshuffles.
 After the third, any Reverse left is taken out of the deck. A new match or rematch
 starts the count again.
-The number of copies of each card is set in `CARDS_PER_COLOUR` in `shared/cards/deck.js`.
+The number of copies of each card is set in `CARDS_PER_COLOUR` and `SKIPS` in `shared/cards/deck.js`.
 
 ## A turn
 
-1. Draw a card (tap the deck to the left of the board).
+1. Draw a card (tap the deck: left of the board, or under your timer on a phone).
 2. Do what it says:
    - **1, 2 or 3:** make that many chess moves in a row.
    - **Reverse:** the players swap sides (White becomes Black and Black becomes White)

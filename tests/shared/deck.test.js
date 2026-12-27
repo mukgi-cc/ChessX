@@ -2,8 +2,13 @@ import { describe, expect, test } from 'vitest';
 import { createCards, Deck, MAX_REVERSES_PER_MATCH } from '@shared';
 
 describe('the deck', () => {
-  test('has 72 cards', () => {
-    expect(createCards()).toHaveLength(72);
+  test('has 66 cards', () => {
+    expect(createCards()).toHaveLength(66);
+  });
+
+  test('has 6 Skip cards in total', () => {
+    const skips = createCards().filter((card) => card.value === 'skip');
+    expect(skips).toHaveLength(6);
   });
 
   test('has four Reverse cards, one in each colour', () => {

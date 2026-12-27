@@ -1,6 +1,7 @@
 import { CARD_COLORS, CARD_TYPES } from '@shared';
 import { PIECE_SPRITES, CARD_SPRITES, RPS_SPRITES } from '../config/sprites.js';
 import Piece from './Piece.jsx';
+import SquareArt from './SquareArt.jsx';
 import Card from './Card.jsx';
 import RpsHand from './RpsHand.jsx';
 
@@ -21,7 +22,8 @@ export default function SpriteGallery() {
         <div className="flex flex-wrap gap-3">
           {Object.entries(PIECE_SPRITES).map(([key, s]) => (
             <div key={key} className="flex flex-col items-center gap-1">
-              <div className="relative h-[var(--square-size)] w-[var(--square-size)] bg-board-light">
+              <div className="relative h-[var(--square-size)] w-[var(--square-size)]">
+                <SquareArt name="light" />
                 <Piece piece={{ color: key[0], type: key[1] }} />
               </div>
               {label(s)}

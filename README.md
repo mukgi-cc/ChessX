@@ -97,8 +97,8 @@ Plan: [docs/plan.md](docs/plan.md). Folders: [docs/file-structure.md](docs/file-
 ## How to swap in your own art
 
 Every piece, card and rock-paper-scissors hand is listed in
-`client/src/config/sprites.js`. Until there's an image for one, a text
-character is shown instead.
+`client/src/config/sprites.js`. The pieces must
+always have an image. Until there's one for a card or hand, a drawn one is shown.
 
 1. Export the image (png, svg, webp or jpg) with the right file name.
 2. Drop it into the matching folder under `client/src/assets/`.

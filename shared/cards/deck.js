@@ -3,26 +3,29 @@
 //   1, 2, 3  – make that many chess moves this turn
 //   Reverse  – board flips, players switch sides
 //   Skip     – the opponent's next turn is skipped
-// 18 cards in each of the 4 colours (CARD_COLORS) = 72 cards (see CARDS_PER_COLOUR).
+// 66 cards: 15 in each of the 4 colours (CARDS_PER_COLOUR) plus 6 Skips (SKIPS).
 // Colour does nothing yet (MVP). Rules: docs/game-rules.md.
 
 import { CARD_COLORS, CARD_TYPES } from '../constants.js';
 
-// How many copies of each card there are per colour. This sets how often
-// each card is drawn: more copies = more common. Change these to change the
-// deck. With 18 cards per colour the chance of drawing each card is:
-//   1 move   6/18 = 33%  most common
-//   2 moves  6/18 = 33%  most common
-//   Skip     3/18 = 17%
-//   3 moves  2/18 = 11%  rare
-//   Reverse  1/18 =  6%  rarest (like a +4 in Uno, about 4%)
+// How many copies of each card there are per colour (Skips are below). This
+// sets how often each card is drawn: more copies = more common. Change these
+// to change the deck. The chance of drawing each card from the full deck is:
+//   1 move   24/66 = 36%  most common
+//   2 moves  24/66 = 36%  most common
+//   3 moves   8/66 = 12%
+//   Skip      6/66 =  9%
+//   Reverse   4/66 =  6%  rarest (like a +4 in Uno, about 4%)
 export const CARDS_PER_COLOUR = {
   [CARD_TYPES.ONE]: 6,
   [CARD_TYPES.TWO]: 6,
-  [CARD_TYPES.SKIP]: 3,
   [CARD_TYPES.THREE]: 2,
   [CARD_TYPES.REVERSE]: 1,
 };
+
+// 6 Skips in the whole deck. 6 doesn't split evenly over 4 colours, so two
+// colours have one more (colour does nothing in the game).
+export const SKIPS = { red: 2, yellow: 2, green: 1, blue: 1 };
 
 // At most this many Reverse cards can be drawn in one match, counted across
 // both players and through reshuffles. A new match has a new deck, so it
@@ -35,7 +38,7 @@ const isReverse = (card) => card.value === CARD_TYPES.REVERSE;
 export function createCards() {
   let id = 0;
   return CARD_COLORS.flatMap((color) =>
-    Object.entries(CARDS_PER_COLOUR).flatMap(([value, copies]) =>
+    Object.entries({ ...CARDS_PER_COLOUR, [CARD_TYPES.SKIP]: SKIPS[color] }).flatMap(([value, copies]) =>
       Array.from({ length: copies }, () => ({ id: id++, color, value })),
     ),
   );

@@ -1,8 +1,9 @@
-import { CHOICES } from '@shared';
+import { CHOICES, otherPlayer } from '@shared';
 import useRps from '../hooks/useRps.js';
 import useOnlineRps from '../hooks/useOnlineRps.js';
 import RpsHand from '../components/RpsHand.jsx';
 import HandArt from '../components/HandArt.jsx';
+import { playerName } from '../lib/names.js';
 
 // Rock-paper-scissors to decide who goes first. The winner plays White.
 // Local: pass and play on one device. Online (`online`): each player picks
@@ -14,22 +15,14 @@ export default function RpsScreen(props) {
 function LocalRps({ goTo }) {
   const rps = useRps();
   return (
-    <RpsView
-      rps={rps}
-      name={(player) => `Player ${player}`}
-      onStart={() => goTo('game', { white: rps.winner, black: rps.winner === 1 ? 2 : 1 })}
-    />
+    <RpsView rps={rps} name={(player) => playerName(player)} onStart={() => goTo('game', { white: rps.winner })} />
   );
 }
 
 function OnlineRps({ goTo }) {
   const rps = useOnlineRps();
   return (
-    <RpsView
-      rps={rps}
-      name={(player) => (player === rps.me ? 'You' : 'Opponent')}
-      onStart={() => goTo('game', { online: true })}
-    />
+    <RpsView rps={rps} name={(player) => playerName(player, rps.me)} onStart={() => goTo('game', { online: true })} />
   );
 }
 
@@ -60,7 +53,7 @@ function RpsView({ rps, name, onStart }) {
                 <>
                   <span className="font-bold text-accent-soft">Player {rps.picking}</span>, pick your hand.
                   <br />
-                  <span className="text-base text-text-muted">Player {rps.picking === 1 ? 2 : 1}, look away!</span>
+                  <span className="text-base text-text-muted">Player {otherPlayer(rps.picking)}, look away!</span>
                 </>
               )}
             </p>
