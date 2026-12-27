@@ -58,4 +58,4 @@ The full MVP rules are in [game-rules.md](game-rules.md).
 ## Open questions
 
 - Online play: accounts and matchmaking later? For now: a room code or invite link, no accounts.
-- Card and piece artwork: when the Figma exports will be swapped in (see "How to swap in your own art" in the README).
+- Card artwork (the pieces are in): when the Figma exports will be swapped in (see "How to swap in your own art" in the README).

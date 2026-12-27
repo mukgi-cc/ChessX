@@ -4,7 +4,7 @@
 // HOW TO SWAP IN YOUR OWN ART
 // Drop an image into client/src/assets/ with the file name listed below
 // (png, svg, webp or jpg). It is picked up automatically: no code change.
-//   pieces/white-king.png   pieces/black-pawn.png   ...  (80 x 80)
+//   pieces/white-king.png   pieces/black-pawn.png   ...  (512 x 512)
 //   cards/red-1.png  cards/blue-skip.png  cards/back.png  (120 x 180)
 //   rps/rock.png  rps/paper.png  rps/scissors.png          (160 x 160)
 // Until a file exists, a fallback is shown instead: a text character for

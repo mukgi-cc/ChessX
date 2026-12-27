@@ -55,8 +55,9 @@ export default memo(function GameTracker({ phase, current, colors, movesLeft, ca
             </span>
             <span className="flex flex-wrap">
               {captures[player].length === 0 && <span className="text-text-muted">–</span>}
+              {/* A light tile behind each one: the black pieces would vanish on the dark panel */}
               {captures[player].map((piece, i) => (
-                <span key={i} className="relative inline-block h-6 w-6">
+                <span key={i} className="relative mr-0.5 inline-block h-6 w-6 rounded-sm bg-board-light">
                   <Piece piece={piece} />
                 </span>
               ))}

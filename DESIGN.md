@@ -278,7 +278,7 @@ Gently rounded, never pill-shaped except dots: panels 16px, cards 12px (card art
 
 **Playing Card.** The signature object: 120×180 (2:3), at most 20vw wide, 12px corners. Drawn as SVG until art exists: a deep-to-mid vibranium gradient body, metallic edge, gloss sweep, a tilted (28°) glowing oval, and the value in Arial Black, big in the middle and small in two opposite corners. The back shows a big white X. The deck lifts 4px on hover and pulses its glow when it is your draw; a newly drawn card flips in over 0.35s. Captions underneath: "Tap to draw" (lavender) / "Deck" (muted), "N moves left" / "Last card".
 
-**Game Tracker.** A panel titled with a gradient heading: whose turn and deck count, captured pieces per player (24px pieces), and a scrolling turn list. Each turn row is a panel section with a number, a 20×28 mini card (suit colour, 2px vibranium border), who drew what, and moves in mono lilac. Shows the last 20 turns with a "Show all" link.
+**Game Tracker.** A panel titled with a gradient heading: whose turn and deck count, captured pieces per player (24px pieces on light lilac tiles, so black ones show on the dark panel), and a scrolling turn list. Each turn row is a panel section with a number, a 20×28 mini card (suit colour, 2px vibranium border), who drew what, and moves in mono lilac. Shows the last 20 turns with a "Show all" link.
 
 **RPS Hand Tile.** A 160px square (at most 28vw) panel-plum tile with 16px corners and a 1px divider border, holding an outlined lavender hand on near-black fill. Hover: violet border and glow; selected: 2px violet border, stronger glow. The two result hands mirror to face each other.
 
@@ -301,6 +301,6 @@ Gently rounded, never pill-shaped except dots: panels 16px, cards 12px (card art
 - **Don't** add a second accent hue to UI chrome; violet is the only accent.
 - **Don't** use card suit colours (red, yellow, green, blue) outside card art, or give them rule meaning.
 - **Don't** use grey or black offset drop shadows for elevation; glow instead.
-- **Don't** colour pieces purple; they stay #faf7ff and #1b1030 with outlines.
+- **Don't** colour pieces purple; the PNGs are white with a dark outline, and #1a1a1a.
 - **Don't** add a light theme; the game is dark-only.
 - **Don't** animate `box-shadow` every frame; fade a pre-drawn glow's opacity, as `.deck-glow` does.
