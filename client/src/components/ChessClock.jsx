@@ -9,7 +9,7 @@ function formatClock(ms) {
 }
 
 // One player's clock: a bar as wide as the board, above or below it.
-// Running = bright purple with a green dot. Paused = dimmed with a pause sign.
+// Running = the light board colour with a dot. Paused = dark with a pause sign.
 // Online, `me` is your player number, so the bars say "You" and "Opponent".
 //
 // The bar counts itself down: `ms` is the time left at the moment `since`
@@ -33,25 +33,22 @@ export default memo(function ChessClock({ player, color, ms: msAtSince, since, r
     <div
       role="timer"
       aria-label={`${name}, playing ${COLOUR_NAMES[color]}: ${formatClock(ms)} left${running ? ', running' : ''}`}
-      className={`flex h-10 w-full items-center gap-2 rounded-control px-3 sm:h-12 sm:gap-3 sm:px-4 transition-[opacity,background-color] ${
-        running ? 'btn-primary text-white' : 'panel-section text-text-muted opacity-70'
+      className={`flex h-10 w-full items-center gap-2 rounded-square px-3 transition-[background-color] sm:h-12 sm:gap-3 sm:px-4 ${
+        running ? 'bg-board-light text-ink' : 'bg-surface text-text-muted'
       }`}
     >
       {running ? (
-        <span
-          aria-hidden
-          className="h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-400 shadow-[0_0_8px_var(--color-emerald-400)]"
-        />
+        <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full bg-board-dark" />
       ) : (
-        <span aria-hidden className="shrink-0 text-xs">
-          ❚❚
-        </span>
+        <svg aria-hidden viewBox="0 0 10 10" className="h-2.5 w-2.5 shrink-0" fill="currentColor">
+          <path d="M1 0h3v10H1zM6 0h3v10H6z" />
+        </svg>
       )}
       <span className="min-w-0 truncate text-sm font-semibold sm:text-base">{name}</span>
-      <span className="shrink-0 text-xs opacity-80 sm:text-sm">plays {COLOUR_NAMES[color]}</span>
+      <span className="shrink-0 text-xs sm:text-sm">plays {COLOUR_NAMES[color]}</span>
       {/* "running" / "paused" only on PC: smaller screens need the room for the name */}
       <span className="ml-auto hidden text-sm lg:inline">{running ? 'running' : 'paused'}</span>
-      <span className="ml-auto min-w-[3.5ch] shrink-0 text-right text-xl font-bold tabular-nums sm:text-2xl lg:ml-0">
+      <span className="ml-auto min-w-[3.5ch] shrink-0 text-right font-display text-[1.625rem] leading-none font-bold tabular-nums sm:text-[1.9rem] lg:ml-0">
         {formatClock(ms)}
       </span>
     </div>

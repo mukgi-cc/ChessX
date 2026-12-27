@@ -10,7 +10,7 @@ const DARK = 'var(--color-board-dark)';
 
 // board: 8x8 array from the engine (row 0 = rank 8).
 //
-// Layout: the board sits in a purple panel frame. The inner box is always
+// Layout: the squares have no frame around them. The box is always
 // square (aspect-square) and is a size container, so everything inside is
 // sized in cqw (1cqw = 1% of the board's width). The grid has 8 equal columns
 // AND 8 equal rows with minmax(0, 1fr), so a piece or label can never stretch
@@ -33,8 +33,8 @@ export default memo(function Board({
   const rows = flipped ? [...board].reverse().map((r) => [...r].reverse()) : board;
 
   return (
-    <div className={`panel p-1.5 sm:p-2 ${spinning ? 'board-spinning pointer-events-none' : ''}`}>
-      <div className="aspect-square w-full overflow-hidden rounded-lg [container-type:size]">
+    <div className={`${spinning ? 'board-spinning pointer-events-none' : ''}`}>
+      <div className="aspect-square w-full overflow-hidden rounded-square [container-type:size]">
         <div className="grid h-full w-full grid-cols-[repeat(8,minmax(0,1fr))] grid-rows-[repeat(8,minmax(0,1fr))]">
           {rows.flatMap((row, r) =>
             row.map((piece, c) => {

@@ -47,11 +47,11 @@ export default memo(function GameTracker({
   return (
     <aside
       id="game-tracker"
-      className="panel flex w-full flex-col gap-3 p-4 max-lg:max-h-full max-lg:max-w-md max-lg:overflow-y-auto max-lg:overscroll-contain lg:max-h-[calc(min(92vw,var(--board-size),max(280px,100dvh_-_22rem))+7rem)] lg:w-[var(--tracker-width)] lg:self-stretch"
+      className="panel flex w-full flex-col gap-4 p-4 max-lg:max-h-full max-lg:max-w-md max-lg:overflow-y-auto max-lg:overscroll-contain lg:max-h-[calc(min(92vw,var(--board-size),max(280px,100dvh_-_22rem))+7rem)] lg:w-[var(--tracker-width)] lg:self-stretch"
     >
-      <h2 className="title-gradient text-center text-lg font-black tracking-[0.12em] uppercase">Game Tracker</h2>
+      <h2 className="title text-[1.6rem]">Game Tracker</h2>
 
-      <section className="panel-section px-3 py-2 text-sm">
+      <section className="text-sm">
         <p className={`font-semibold ${who ? '' : 'text-accent-soft'}`}>
           {who && <span className="text-accent-soft">{who}</span>}
           {now}
@@ -61,7 +61,7 @@ export default memo(function GameTracker({
         </p>
       </section>
 
-      <section className="panel-section px-3 py-2 text-sm">
+      <section className="text-sm">
         <p className="mb-1 font-semibold">Captured</p>
         {[1, 2].map((player) => (
           <div key={player} className="flex min-h-6 items-center gap-1">
@@ -97,7 +97,7 @@ export default memo(function GameTracker({
         </div>
         <ol
           ref={listRef}
-          className="min-h-0 flex-1 space-y-1.5 overflow-y-auto pr-1 text-sm [scrollbar-color:var(--color-accent)_transparent] [scrollbar-width:thin] max-lg:min-h-28"
+          className="min-h-0 flex-1 overflow-y-auto border-t border-line pr-1 text-sm [scrollbar-color:var(--color-accent)_transparent] [scrollbar-width:thin] max-lg:min-h-28"
         >
           {log.length === 0 && <li className="text-text-muted">No turns yet. Draw a card to start.</li>}
           {log.slice(hidden).map((turn, i) => (
@@ -120,7 +120,7 @@ export default memo(function GameTracker({
 // One turn in the list. Only redraws when that turn changes (a new move or note).
 const TurnRow = memo(function TurnRow({ number, card, player, color, moves, note }) {
   return (
-    <li className="panel-section flex items-start gap-2 px-2 py-1.5">
+    <li className="flex items-start gap-2 border-b border-line py-2">
       <span className="w-5 shrink-0 text-right text-text-muted">{number}.</span>
       <MiniCard card={card} />
       <span className="min-w-0">
@@ -128,7 +128,7 @@ const TurnRow = memo(function TurnRow({ number, card, player, color, moves, note
           P{player} ({COLOUR_NAMES[color]})
         </span>{' '}
         <span className="text-text-muted">drew {cardSprite(card).alt}</span>
-        {moves && <span className="block font-mono text-text-accent">{moves}</span>}
+        {moves && <span className="block font-semibold text-text">{moves}</span>}
         {note && <span className="block font-semibold text-accent-soft">{note}</span>}
       </span>
     </li>

@@ -18,7 +18,7 @@ export default function SpriteGallery() {
   return (
     <div className="flex w-full max-w-5xl flex-col gap-8">
       <section>
-        <h2 className="title-gradient mb-3 text-xl font-black tracking-[0.12em] uppercase">Pieces</h2>
+        <h2 className="title mb-3 text-xl">Pieces</h2>
         <div className="flex flex-wrap gap-3">
           {Object.entries(PIECE_SPRITES).map(([key, s]) => (
             <div key={key} className="flex flex-col items-center gap-1">
@@ -33,7 +33,7 @@ export default function SpriteGallery() {
       </section>
 
       <section>
-        <h2 className="title-gradient mb-3 text-xl font-black tracking-[0.12em] uppercase">Cards</h2>
+        <h2 className="title mb-3 text-xl">Cards</h2>
         <div className="flex flex-wrap gap-3">
           {CARD_COLORS.flatMap((color) =>
             Object.values(CARD_TYPES).map((value) => (
@@ -51,7 +51,7 @@ export default function SpriteGallery() {
       </section>
 
       <section>
-        <h2 className="title-gradient mb-3 text-xl font-black tracking-[0.12em] uppercase">Rock-paper-scissors</h2>
+        <h2 className="title mb-3 text-xl">Rock-paper-scissors</h2>
         <div className="flex flex-wrap gap-3">
           {Object.entries(RPS_SPRITES).map(([choice, s]) => (
             <div key={choice} className="flex flex-col items-center gap-1">

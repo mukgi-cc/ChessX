@@ -7,9 +7,9 @@ const ENDINGS = {
   timeout: 'Out of time',
 };
 
-// The bar above the board: whose turn it is and what they should do,
-// or how the game ended. Dark purple normally, red when in check, filled
-// purple when the game is over.
+// The headline above the board: whose turn it is and what they should do,
+// or how the game ended. Plain text normally, on red when in check, on light
+// purple when the game is over. Its height never changes, so the board stays put.
 // Online, `me` is your player number: you're "You", the other is "Opponent".
 export default function StatusBar({ phase, current, colors, movesLeft, result, inCheck, me }) {
   const who = (player) => {
@@ -32,17 +32,20 @@ export default function StatusBar({ phase, current, colors, movesLeft, result, i
     text = ` – ${movesLeft} move${movesLeft === 1 ? '' : 's'} left${inCheck ? ' – check!' : ''}`;
   }
 
-  let style = 'border border-accent/50 bg-panel';
-  if (inCheck && phase !== 'over') style = 'border border-danger bg-danger/15';
-  if (phase === 'over') style = 'btn-primary font-bold text-white';
+  // The check messages are longer, so they are a little smaller on phones.
+  let style = 'text-[1.375rem]';
+  if (inCheck && phase !== 'over') style = 'bg-danger-deep text-base min-[400px]:text-lg';
+  if (phase === 'over') style = 'bg-board-light text-[1.375rem] text-ink';
 
   return (
     <div
       role="status"
-      className={`rounded-control px-4 py-2 text-center text-base font-semibold sm:px-5 sm:text-lg ${style}`}
+      className={`flex min-h-9 items-center rounded-square px-3 text-center font-display leading-none font-bold sm:min-h-12 sm:text-[1.75rem] ${style}`}
     >
-      {name && <span className={inCheck ? '' : 'text-accent-soft'}>{name}</span>}
-      {text}
+      <span>
+        {name && <span className={inCheck ? '' : 'text-accent-soft'}>{name}</span>}
+        {text}
+      </span>
     </div>
   );
 }

@@ -17,12 +17,12 @@ export default function LobbyScreen({ goTo, mode = 'create', code: startCode = '
 
   return (
     <div className="flex w-full flex-1 items-center justify-center">
-      <div className="panel flex w-[min(440px,92vw)] flex-col items-center gap-6 px-6 py-10 text-center">
-        <h2 className="title-gradient text-2xl font-black tracking-[0.1em] uppercase sm:text-3xl">
+      <div className="flex w-[min(440px,100%)] flex-col items-center gap-6 py-6 text-center">
+        <h2 className="title text-[clamp(2.6rem,7vw,5rem)] whitespace-nowrap">
           {mode === 'create' ? 'Create Lobby' : 'Join Lobby'}
         </h2>
         {mode === 'create' ? <CreateRoom /> : <JoinRoom startCode={startCode} />}
-        <button type="button" className="btn btn-secondary w-full max-w-[240px]" onClick={() => goTo('menu')}>
+        <button type="button" className="btn btn-secondary w-full max-w-[320px]" onClick={() => goTo('menu')}>
           Back
         </button>
       </div>
@@ -49,12 +49,12 @@ function CreateRoom() {
   if (error) {
     return (
       <>
-        <p role="alert" className="panel-section border-danger px-4 py-3">
+        <p role="alert" className="block-surface border-danger px-4 py-3">
           {error}
         </p>
         <button
           type="button"
-          className="btn btn-primary w-full max-w-[240px]"
+          className="btn btn-primary w-full max-w-[320px]"
           onClick={() => {
             setError(null);
             online.create().then((reply) => !reply.ok && setError(reply.error));
@@ -82,7 +82,7 @@ function CreateRoom() {
     <>
       <p className="text-text-muted">Send this code to your friend:</p>
       <p
-        className="panel-section w-full px-4 py-4 font-mono text-[clamp(2rem,10vw,2.75rem)] font-black tracking-[0.3em] text-text select-all"
+        className="block-surface w-full px-4 py-4 font-mono text-[clamp(2rem,10vw,2.75rem)] font-black tracking-[0.3em] text-text select-all"
         aria-label={`Room code ${code.split('').join(' ')}`}
       >
         {code}
@@ -97,7 +97,7 @@ function CreateRoom() {
       </div>
       {copied === 'failed' && <p className="text-sm text-text-muted">Couldn’t copy. Select the code and copy it.</p>}
       <p className="flex items-center gap-2 text-lg text-accent-soft">
-        <span className="inline-block h-2.5 w-2.5 animate-pulse rounded-full bg-accent shadow-glow-sm" />
+        <span className="inline-block h-2.5 w-2.5 animate-pulse rounded-full bg-accent" />
         Waiting for opponent…
       </p>
     </>
@@ -138,14 +138,14 @@ function JoinRoom({ startCode }) {
         spellCheck={false}
         autoFocus
         placeholder={'•'.repeat(ROOM_CODE_LENGTH)}
-        className="panel-section w-full px-4 py-3 text-center font-mono text-[clamp(1.75rem,9vw,2.5rem)] font-black tracking-[0.3em] text-text uppercase outline-none placeholder:text-text-muted/40 focus:border-accent focus:shadow-glow-sm"
+        className="block-surface w-full px-4 py-3 text-center font-mono text-[clamp(1.75rem,9vw,2.5rem)] font-black tracking-[0.3em] text-text uppercase outline-none placeholder:text-text-muted/40 focus:border-accent-soft"
       />
       {error && (
-        <p role="alert" className="panel-section border-danger px-3 py-2 text-sm">
+        <p role="alert" className="block-surface border-danger px-3 py-2 text-sm">
           {error}
         </p>
       )}
-      <button type="submit" className="btn btn-primary w-full max-w-[240px]" disabled={busy || !code}>
+      <button type="submit" className="btn btn-primary w-full max-w-[320px]" disabled={busy || !code}>
         {busy ? 'Joining…' : 'Join'}
       </button>
     </form>

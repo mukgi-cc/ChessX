@@ -2,7 +2,7 @@
 
 /*
   THEME: every colour, font, corner and glow in the game, in one place.
-  Taken from the Figma main menu card (purple on near-black).
+  Solid purples taken from the board and the cards; only the deck glows.
   Each --color-* here is also a Tailwind class: --color-panel → bg-panel,
   text-panel, border-panel ... and --radius-control → rounded-control.
   JavaScript reads the same values with var(--color-...), so change a colour here and it changes everywhere.
@@ -10,29 +10,26 @@
   JavaScript (like the board colours).
 */
 @theme static {
-  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: 'Barlow', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Barlow Condensed', 'Arial Narrow', 'Barlow', sans-serif; /* titles, turn, clocks */
 
   /* Backgrounds, darkest first */
-  --color-ink: #07040d; /* page background */
-  --color-panel: #120a1f; /* panels and cards, top */
-  --color-panel-deep: #0b0712; /* panels, bottom */
-  --color-surface: rgb(255 255 255 / 0.04); /* boxes inside a panel */
+  --color-panel: #0b0218; /* Game Tracker and popups */
+  --color-ink: #14032b; /* page background, text on light purple */
+  --color-surface: #22103f; /* paused clock, room code, messages */
 
   /* Purple accent */
-  --color-accent: #8b5cf6; /* borders, rings */
-  --color-accent-light: #9b5cff; /* primary button, left */
-  --color-accent-dark: #6d28d9; /* primary button, right */
-  --color-accent-soft: #c9b3ff; /* highlighted text, title bottom */
-  --color-glow: rgb(139 92 246 / 0.35);
-  --color-line: rgb(139 92 246 / 0.3); /* thin dividers and inner borders */
+  --color-accent: #8b5cf6; /* rings, scrollbar */
+  --color-accent-soft: #c9b3ff; /* highlighted text, focus outline */
+  --color-line: #2c1850; /* thin dividers */
 
   /* Text */
-  --color-text: #f5f0ff; /* main text, title top */
-  --color-text-accent: #e9ddff; /* secondary button text */
-  --color-text-muted: #a99bc6; /* hints and labels */
+  --color-text: #f5f0ff; /* main text, titles */
+  --color-text-muted: #b5a8d1; /* hints and labels */
 
   /* Alerts */
   --color-danger: #e5484d; /* check */
+  --color-danger-deep: #b3262c; /* behind white text */
 
   /* Board: two purples from the same hue as the menu, far enough apart
      that the checker pattern reads at a glance.
@@ -49,22 +46,19 @@
   --color-board-last-dark: #9c8650;
   --color-board-target: rgb(27 16 48 / 0.35); /* legal move dots and rings */
 
-  /* Rock-paper-scissors hands: light purple outline, near-black inside */
+  /* Rock-paper-scissors hands: white outline, near-black inside */
   --color-hand-fill: #0d0616;
 
   /* Corners */
-  --radius-panel: 16px;
-  --radius-control: 10px;
-
-  /* Glows */
-  --shadow-glow: 0 0 40px 4px var(--color-glow);
-  --shadow-glow-sm: 0 0 22px var(--color-glow);
+  --radius-panel: 10px;
+  --radius-control: 6px;
+  --radius-square: 4px; /* board, clocks, hands */
 }
 
 /*
   Sprite sizes. Change these to resize the art everywhere.
   Defaults match the Figma file (board 640x640, 80x80 squares and pieces,
-  120x180 cards, 160x160 hands). On small screens everything still shrinks
+  120x180 cards). On small screens everything still shrinks
   to fit.
 */
 :root {
@@ -75,7 +69,7 @@
   --card-width: 120; /* cards are plain numbers (in px) so their shape */
   --card-height: 180; /* can be worked out from width / height */
   --card-radius: 12px;
-  --hand-size: 160px;
+  --hand-size: 240px;
   --tracker-width: 280px; /* Game Tracker panel, right of the board on PC */
   --control-height: 48px; /* buttons (the main menu uses 58px) */
 }
@@ -84,36 +78,35 @@
   body {
     min-height: 100dvh;
     color: var(--color-text);
-    background: radial-gradient(90% 60% at 50% 0%, rgb(109 40 217 / 0.18), transparent 70%), var(--color-ink);
-    background-attachment: fixed;
+    background: var(--color-ink);
   }
 }
 
 /* Shared building blocks. Use these classes instead of styling each screen. */
 @layer components {
-  /* Near-black card with a purple border and glow (the main menu card). */
+  /* Near-black sheet: the Game Tracker and popups. */
   .panel {
-    border: 1px solid var(--color-accent);
     border-radius: var(--radius-panel);
-    background:
-      radial-gradient(120% 70% at 50% 110%, var(--color-glow), transparent 60%),
-      linear-gradient(var(--color-panel), var(--color-panel-deep));
-    box-shadow: var(--shadow-glow);
+    background: var(--color-panel);
   }
 
-  /* A box inside a panel. */
-  .panel-section {
-    border: 1px solid var(--color-line);
-    border-radius: var(--radius-control);
+  /* A plain purple block: messages, the room code, a paused clock. The border is
+     see-through until something colours it (red for an error). */
+  .block-surface {
+    border: 1px solid transparent;
+    border-radius: var(--radius-square);
     background: var(--color-surface);
   }
 
-  /* White-to-lavender heading, like CHESSX. */
-  .title-gradient {
-    background-image: linear-gradient(var(--color-text), var(--color-accent-soft));
-    background-clip: text;
-    color: transparent;
-    filter: drop-shadow(0 0 14px var(--color-glow));
+  /* Titles: bold, slanted capitals, like CHESSX. Set the size where it's used. */
+  .title {
+    color: var(--color-text);
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 800;
+    line-height: 1;
+    text-transform: uppercase;
+    text-wrap: balance;
   }
 
   .btn {
@@ -125,8 +118,7 @@
     border-radius: var(--radius-control);
     font-weight: 700;
     transition:
-      filter 150ms,
-      box-shadow 150ms,
+      background-color 150ms,
       transform 100ms;
   }
   .btn:active:not(:disabled) {
@@ -141,24 +133,111 @@
     outline-offset: 2px;
   }
 
-  /* Filled purple: the main action on a screen (Play Local). */
+  /* The buttons are the two board colours. Light square: the main action on a
+     screen (Play Local). */
   .btn-primary {
-    color: #fff;
-    background-image: linear-gradient(90deg, var(--color-accent-light), var(--color-accent-dark));
-    box-shadow: var(--shadow-glow-sm);
+    color: var(--color-ink);
+    background-color: var(--color-board-light);
   }
   .btn-primary:hover:not(:disabled) {
-    filter: brightness(1.1);
+    background-color: #fff;
   }
 
-  /* Purple outline: everything else (Create Lobby). */
+  /* Dark square: everything else (Create Lobby). */
   .btn-secondary {
-    color: var(--color-text-accent);
-    background: rgb(0 0 0 / 0.3);
-    border: 1px solid var(--color-accent);
+    color: #fff;
+    background-color: var(--color-board-dark);
   }
   .btn-secondary:hover:not(:disabled) {
-    box-shadow: 0 0 18px rgb(139 92 246 / 0.45);
+    background-color: color-mix(in srgb, var(--color-board-dark), #fff 14%);
+  }
+
+  /* Main menu, upright screens: picture on top, title and buttons below. */
+  .menu {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 480px;
+    overflow: hidden;
+  }
+  .menu-art {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    container-type: size;
+    pointer-events: none;
+    user-select: none;
+  }
+  .menu-actions {
+    position: relative;
+    width: 100%;
+    max-width: 480px;
+    padding: 0 20px max(28px, env(safe-area-inset-bottom));
+  }
+  .menu-title {
+    margin: 0 0 22px -4px;
+    font-family: var(--font-display);
+    font-size: clamp(5rem, 24vw, 7.5rem);
+    font-style: italic;
+    font-weight: 800;
+    line-height: 0.85;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+  }
+  .menu-board {
+    position: absolute;
+    bottom: 24cqh;
+    left: -4cqw;
+    display: grid;
+    grid-template: repeat(8, minmax(0, 1fr)) / repeat(8, minmax(0, 1fr));
+    width: 112cqw;
+    aspect-ratio: 1;
+    border-radius: var(--radius-square);
+    overflow: hidden;
+    transform: rotate(-14deg);
+  }
+  .menu-card {
+    --w: min(27cqw, 32cqh);
+    position: absolute;
+    bottom: 12cqh;
+    left: calc(50% - var(--w) / 2);
+    width: var(--w);
+    transform: rotate(var(--turn));
+    transform-origin: 50% 160%;
+    filter: drop-shadow(0 8px 12px rgb(7 2 16 / 0.5));
+  }
+
+  /* Main menu, wide screens: side by side. */
+  @media (orientation: landscape) {
+    .menu {
+      min-height: 330px;
+    }
+    .menu-art {
+      position: absolute;
+      inset: 0 0 0 46%;
+    }
+    .menu-actions {
+      margin-block: auto;
+      width: calc(clamp(20px, 5.6vw, 72px) + 340px);
+      padding: 0 0 0 clamp(20px, 5.6vw, 72px);
+    }
+    .menu-title {
+      margin-bottom: clamp(16px, 4.5vh, 36px);
+      font-size: clamp(5rem, min(30vh, 11.5vw), 9.25rem);
+    }
+    .menu-board {
+      top: -9cqh;
+      bottom: auto;
+      left: 8cqh;
+      width: 96cqh;
+    }
+    .menu-card {
+      --w: min(24cqh, 26cqw);
+      bottom: 9cqh;
+      left: calc(50% - var(--w) / 2);
+      transform-origin: 50% 150%;
+    }
   }
 }
 
@@ -207,7 +286,6 @@
   width: max-content;
   max-width: 92%;
   padding: 0.75rem 1.25rem;
-  border: 1px solid var(--color-accent);
   border-radius: var(--radius-control);
   background: var(--color-panel);
   text-align: center;
@@ -260,18 +338,6 @@
 /* Phones and small screens: lighter effects. Big soft glows and blurs are
    among the slowest things for a phone to draw. */
 @media (max-width: 640px) {
-  body {
-    background-attachment: scroll;
-  }
-  .panel {
-    box-shadow: 0 0 14px var(--color-glow);
-  }
-  .btn-primary {
-    box-shadow: none;
-  }
-  .title-gradient {
-    filter: none;
-  }
   .swap-note {
     padding: 0.375rem 0.75rem;
     font-size: 0.8125rem;
