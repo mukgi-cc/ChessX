@@ -6,7 +6,7 @@ import { CardBack, CardFront } from './CardArt.jsx';
 // --card-height and --card-radius in index.css, shrinking on small screens.
 // Shows the image from config/sprites.js if there is one, else the drawn
 // vibranium purple card (CardArt.jsx).
-export default function Card({ card, onClick, selected = false, className = '' }) {
+export default function Card({ card, onClick, className = '' }) {
   const sprite = cardSprite(card);
   const Tag = onClick ? 'button' : 'div';
 
@@ -15,9 +15,7 @@ export default function Card({ card, onClick, selected = false, className = '' }
       type={onClick ? 'button' : undefined}
       onClick={onClick}
       aria-label={onClick ? `${sprite.alt} – tap to draw` : sprite.alt}
-      className={`relative aspect-[var(--card-width)/var(--card-height)] w-[min(calc(var(--card-width)*1px),20vw)] shrink-0 overflow-hidden rounded-[var(--card-radius)] shadow-lg ${
-        selected ? '-translate-y-3 ring-4 ring-accent' : ''
-      } ${onClick ? 'cursor-pointer transition-transform hover:-translate-y-1' : ''} ${className}`}
+      className={`relative aspect-[var(--card-width)/var(--card-height)] w-[min(calc(var(--card-width)*1px),20vw)] shrink-0 overflow-hidden rounded-[var(--card-radius)] shadow-lg ${onClick ? 'cursor-pointer transition-transform hover:-translate-y-1' : ''} ${className}`}
     >
       {sprite.image ? (
         <img src={sprite.image} alt={sprite.alt} draggable={false} className="h-full w-full object-cover" />

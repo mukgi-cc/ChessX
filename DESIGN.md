@@ -23,10 +23,6 @@ colors:
   board-last-light: "#e8deb0"
   board-last-dark: "#9c8650"
   board-target: "rgb(27 16 48 / 0.35)"
-  piece-white: "#faf7ff"
-  piece-white-outline: "#1b1030"
-  piece-black: "#1b1030"
-  piece-black-outline: "#efe6ff"
   hand-fill: "#0d0616"
   vibranium-deep: "#14032b"
   vibranium-mid: "#3b0a7a"
@@ -174,12 +170,12 @@ The one deliberate break from purple is gold. Selection and last-move highlights
 The system was taken from a Figma main-menu card (page "Purple Vibranium Theme") and is kept in one place: the `@theme` block in `client/src/index.css`. JavaScript and SVG art read the same values through `var(--color-…)`, except the card art palette, which lives in `client/src/config/sprites.js` because it is drawn as SVG.
 
 **Key Characteristics:**
-- Dark-only: ink background with a soft violet radial wash from the top; `color-scheme: dark` blocks forced dark mode on phones.
+- Dark-only: ink background with a soft violet radial wash from the top; `color-scheme: dark` and the `darkreader-lock` tag stop browsers and Dark Reader from recolouring it.
 - One accent hue (violet 8b5cf6 family) used for borders, glows, primary buttons and emphasised text.
 - Gold board highlights, red for check, emerald dot for the running clock: the only non-purple signals.
 - Heavy uppercase, widely tracked headings with a white-to-lavender gradient and glow.
 - Soft glows instead of drop shadows; glows are reduced on phones for drawing speed.
-- Sprite slots everywhere: pieces, cards and hands fall back to drawn art until image files are dropped into `client/src/assets/`.
+- Pieces and board squares are always images, so phones can't swap them for emoji and dark-mode extensions can't recolour them. Cards and hands are drawn until image files are dropped into `client/src/assets/`.
 
 ## Colors
 
@@ -234,9 +230,9 @@ A single centred column (`flex-col items-center`, 16px page padding, 16px gap) h
 
 **PC (1024px and up):** one row, never wrapping: the card column (deck above, drawn card below), then the board column (opponent clock, board, your clock), then the Game Tracker (280px wide, stretched to the board column's height). The board is at most 640px (8 × 80px squares) and also capped by viewport height: `min(92vw, 640px, max(280px, 100dvh − 22rem))`.
 
-**Tablet (640–1023px):** the cards stay beside the board; the tracker wraps to a full-width row underneath.
+**Phones and tablets (below 1024px):** one centred column: the opponent's clock, the board, your clock, then the deck and the drawn card side by side with their captions beside them. The board is as wide as the screen minus 8px each side: `min(100%, 640px, max(280px, 100dvh − 18rem))`. From 640px wide (tablets) the height cap is `86.5dvh − 15rem` instead, so the whole deck shows without scrolling. Cards are `min(120px, 20vw, max(56px, 9dvh))` wide, so the deck fits under the board on a 360×640 phone. The sound button (top left) and the menu button (top right) are 44px squares on the title's line. Clocks leave out the "running/paused" word. The Game Tracker is hidden until the menu button opens it over the game, on ink at 75%; the same button (now a cross), a tap outside or Escape closes it.
 
-**Phone (below 640px):** the same order, tighter: the cards form a slim column at most 20vw wide beside the board, gaps drop to 12px, clocks shrink to 40px tall and hide the "running/paused" word, and the tracker sits below with a 256px scrolling turn list. Action buttons sit side by side at `min(10rem, (100vw − 3rem) / 2)`. Menu, lobby and RPS cards are `min(400–440px, 92vw)` wide.
+**Phone details (below 640px):** clocks shrink to 40px tall. Action buttons sit side by side at `min(10rem, (100vw − 3rem) / 2)`. Menu, lobby and RPS cards are `min(400–440px, 92vw)` wide.
 
 The board is a size container: squares, pieces, coordinates and move hints are sized in `cqw`, and the grid uses `repeat(8, minmax(0, 1fr))` on both axes so nothing can stretch a row or column.
 
@@ -272,19 +268,21 @@ Gently rounded, never pill-shaped except dots: panels 16px, cards 12px (card art
 
 **Chess Clock.** One bar per player, as wide as the board, above and below it. Running: primary gradient, white text, glowing emerald dot. Paused: surface veil, muted text, ❚❚ mark, 70% opacity. The person's name comes first in bold, with "plays White/Black" small beside it: the time belongs to the person, not the colour. Time is right-aligned in tabular numerals.
 
-**Board.** 8×8 grid inside a panel frame (6px padding phone, 8px desktop). Lilac and amethyst squares; gold for selection, brass for last move, red for check. Coordinates are bold, 2.2cqw, in the opposite square colour. Legal empty squares get a one-third dot; captures get a ring. On Reverse the board turns half a turn over 1s (shrinking to 72% at the midpoint) while pieces counter-rotate and coordinates fade; reduced motion flips instantly. A plum note with a violet border ("Colours swapped / Each player keeps their own time") fades in and out over the middle of the board for 3.5s.
+**Board.** 8×8 grid inside a panel frame (6px padding phone, 8px desktop). Lilac and amethyst squares; gold for selection, brass for last move, red for check. Each square is a plain-colour PNG from `client/src/assets/board/` that fills its cell; the PNGs must match the `--color-board-*` values. Coordinates are bold, 2.2cqw, in the opposite square colour. Legal empty squares get a one-third dot; captures get a ring. On Reverse the board turns half a turn over 1s (shrinking to 72% at the midpoint) while pieces counter-rotate and coordinates fade; reduced motion flips instantly. A plum note with a violet border ("Colours swapped / Each player keeps their own time") fades in and out over the middle of the board for 3.5s.
 
-**Sound Button.** A 48px square secondary button to the right of the status bar with a line-drawn speaker: waves when on, a cross and muted lilac when off.
+**Sound Button.** A 48px square secondary button to the right of the status bar (44px in the top left corner below 1024px) with a line-drawn speaker: waves when on, a cross and muted lilac when off.
 
-**Playing Card.** The signature object: 120×180 (2:3), at most 20vw wide, 12px corners. Drawn as SVG until art exists: a deep-to-mid vibranium gradient body, metallic edge, gloss sweep, a tilted (28°) glowing oval, and the value in Arial Black, big in the middle and small in two opposite corners. The back shows a big white X. The deck lifts 4px on hover and pulses its glow when it is your draw; a newly drawn card flips in over 0.35s. Captions underneath: "Tap to draw" (lavender) / "Deck" (muted), "N moves left" / "Last card".
+**Menu Button.** Below 1024px only: a 44px square secondary button in the top right corner. Three lines when the Game Tracker is closed, a cross when it is open.
 
-**Game Tracker.** A panel titled with a gradient heading: whose turn and deck count, captured pieces per player (24px pieces), and a scrolling turn list. Each turn row is a panel section with a number, a 20×28 mini card (suit colour, 2px vibranium border), who drew what, and moves in mono lilac. Shows the last 20 turns with a "Show all" link.
+**Playing Card.** The signature object: 120×180 (2:3), 12px corners (7px below 1024px, where it is smaller). Drawn as SVG until art exists: a deep-to-mid vibranium gradient body, metallic edge, gloss sweep, a tilted (28°) glowing oval, and the value in Arial Black, big in the middle and small in two opposite corners. The back shows a big white X. The deck lifts 4px on hover and pulses its glow when it is your draw; a newly drawn card flips in over 0.35s. Captions underneath: "Tap to draw" (lavender) / "Deck" (muted), "N moves left" / "Last card".
+
+**Game Tracker.** A panel titled with a gradient heading: whose turn and deck count, captured pieces per player (24px pieces on light lilac tiles, so black ones show on the dark panel), and a scrolling turn list. Each turn row is a panel section with a number, a 20×28 mini card (suit colour, 2px vibranium border), who drew what, and moves in mono lilac. Shows the last 20 turns with a "Show all" link.
 
 **RPS Hand Tile.** A 160px square (at most 28vw) panel-plum tile with 16px corners and a 1px divider border, holding an outlined lavender hand on near-black fill. Hover: violet border and glow; selected: 2px violet border, stronger glow. The two result hands mirror to face each other.
 
 **Room Code.** Mono 900, tracking 0.3em, in a panel section; the join input matches it and gains a violet border and glow on focus.
 
-**Overlays.** The promotion picker and room-closed dialog dim the screen with ink at 75–80% (room-closed adds a small blur). The pass-device screen covers everything with ink and the page's violet wash.
+**Overlays.** The Game Tracker (below 1024px), the promotion picker and room-closed dialog dim the screen with ink at 75–80% (room-closed adds a small blur). The pass-device screen covers everything with ink and the page's violet wash.
 
 ## Do's and Don'ts
 
@@ -295,12 +293,13 @@ Gently rounded, never pill-shaped except dots: panels 16px, cards 12px (card art
 - **Do** use gold (#f3d36b / #e2bd4f) for board selection and brass for the last move.
 - **Do** size anything inside the board in `cqw` and keep the grid at `repeat(8, minmax(0, 1fr))`.
 - **Do** shrink glows and drop filters below 640px, and honour `prefers-reduced-motion`.
-- **Do** keep controls at least 48px tall (40px for small dialog buttons).
+- **Do** keep controls at least 48px tall (44px for the phone corner buttons, 40px for small dialog buttons).
 
 ### Don't:
 - **Don't** add a second accent hue to UI chrome; violet is the only accent.
 - **Don't** use card suit colours (red, yellow, green, blue) outside card art, or give them rule meaning.
 - **Don't** use grey or black offset drop shadows for elevation; glow instead.
-- **Don't** colour pieces purple; they stay #faf7ff and #1b1030 with outlines.
+- **Don't** colour pieces purple; the PNGs are white with a dark outline, and #1a1a1a.
 - **Don't** add a light theme; the game is dark-only.
+- **Don't** draw pieces as text symbols or board squares as CSS colours; use the PNGs.
 - **Don't** animate `box-shadow` every frame; fade a pre-drawn glow's opacity, as `.deck-glow` does.

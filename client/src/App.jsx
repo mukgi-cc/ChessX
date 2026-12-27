@@ -3,7 +3,6 @@ import MainMenuScreen from './screens/MainMenuScreen.jsx';
 import LobbyScreen from './screens/LobbyScreen.jsx';
 import RpsScreen from './screens/RpsScreen.jsx';
 import GameScreen from './screens/GameScreen.jsx';
-import EndScreen from './screens/EndScreen.jsx';
 import SpriteGallery from './components/SpriteGallery.jsx';
 import OnlineStatus from './components/OnlineStatus.jsx';
 import { online } from './hooks/useOnline.js';
@@ -17,7 +16,6 @@ const SCREENS = {
   lobby: LobbyScreen,
   rps: RpsScreen,
   game: GameScreen,
-  end: EndScreen,
   sprites: SpriteGallery,
 };
 
@@ -56,8 +54,12 @@ export default function App() {
 
   const Screen = SCREENS[screen];
 
+  // overflow-x-clip: on phones the board's corners pass the screen edge while it
+  // spins on a Reverse, and that must not let the page slide sideways.
   return (
-    <div className="flex min-h-screen flex-col items-center gap-4 p-4">
+    <div
+      className={`flex min-h-screen flex-col items-center overflow-x-clip p-4 ${screen === 'game' ? 'gap-2 lg:gap-4' : 'gap-4'}`}
+    >
       {/* The main menu card has its own big title. */}
       {screen !== 'menu' && (
         <button type="button" onClick={() => goTo('menu')} title="Main menu">

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { rpsWinner } from '@shared';
+import { COUNTDOWN, STEP_MS } from '../lib/rpsCountdown.js';
 
 // Rock-paper-scissors between Player 1 and Player 2, picks hidden from each other.
 //
@@ -10,9 +11,6 @@ import { rpsWinner } from '@shared';
 // actions), never how picks are collected. For online play this hook gets an
 // online version: you only ever see your own pick, the server collects both
 // and sends the reveal, and RpsScreen stays the same.
-
-const COUNTDOWN = ['Rock…', 'Paper…', 'Scissors…', 'Shoot!'];
-const STEP_MS = 450;
 
 export default function useRps() {
   const [phase, setPhase] = useState('p1-pick');

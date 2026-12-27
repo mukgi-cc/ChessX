@@ -1,21 +1,22 @@
-// Every picture in the game, in one place: chess pieces, cards and
-// rock-paper-scissors hands.
+// Every picture in the game, in one place: chess pieces, board squares, cards
+// and rock-paper-scissors hands.
 //
 // HOW TO SWAP IN YOUR OWN ART
 // Drop an image into client/src/assets/ with the file name listed below
 // (png, svg, webp or jpg). It is picked up automatically: no code change.
-//   pieces/white-king.png   pieces/black-pawn.png   ...  (80 x 80)
+//   pieces/white-king.png   pieces/black-pawn.png   ...  (512 x 512)
+//   board/light.png  board/dark.png  board/check.png ...   (one plain colour)
 //   cards/red-1.png  cards/blue-skip.png  cards/back.png  (120 x 180)
 //   rps/rock.png  rps/paper.png  rps/scissors.png          (160 x 160)
-// Until a file exists, a fallback is shown instead: a text character for
-// pieces, the drawn vibranium card, or the drawn outlined hand.
+// Pieces and squares are always images: every file must be there. Until a card or
+// hand has a file, the drawn vibranium card or outlined hand is shown instead.
 // To change the size things are drawn at, edit the variables at the top of
 // client/src/index.css (--square-size, --card-width, --hand-size, ...).
 
 import { CARD_COLORS, CARD_TYPES } from '@shared';
 
 // All images in the asset folders, found when the app is built.
-const FILES = import.meta.glob('../assets/{pieces,cards,rps}/*.{png,svg,webp,jpg,jpeg}', {
+const FILES = import.meta.glob('../assets/{pieces,board,cards,rps}/*.{png,svg,webp,jpg,jpeg}', {
   eager: true,
   import: 'default',
 });
@@ -30,22 +31,29 @@ const sprite = (file, fallback, alt) => ({ file, image: findArt(file), fallback,
 
 // ---- Chess pieces ---------------------------------------------------------
 // Key = colour + piece letter, as the chess engine uses them ('w' + 'k').
-// Fallback: the solid chess symbol, coloured white or black by CSS.
+// Images only, with no fallback: phones turn chess text symbols into emoji.
 
 const PIECE_NAMES = { k: 'king', q: 'queen', r: 'rook', b: 'bishop', n: 'knight', p: 'pawn' };
-const PIECE_GLYPHS = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
 const COLOUR_NAMES = { w: 'white', b: 'black' };
 
 export const PIECE_SPRITES = Object.fromEntries(
   Object.entries(COLOUR_NAMES).flatMap(([color, colourName]) =>
     Object.entries(PIECE_NAMES).map(([type, pieceName]) => [
       color + type,
-      sprite(`pieces/${colourName}-${pieceName}`, PIECE_GLYPHS[type], `${capitalise(colourName)} ${pieceName}`),
+      sprite(`pieces/${colourName}-${pieceName}`, null, `${capitalise(colourName)} ${pieceName}`),
     ]),
   ),
 );
 
 export const pieceSprite = (piece) => PIECE_SPRITES[piece.color + piece.type];
+
+// ---- Board squares --------------------------------------------------------
+// One plain colour each, the same as --color-board-* in index.css (check is
+// --color-danger). Drawn by components/SquareArt.jsx.
+
+const SQUARES = ['light', 'dark', 'selected-light', 'selected-dark', 'last-light', 'last-dark', 'check'];
+
+export const SQUARE_SPRITES = Object.fromEntries(SQUARES.map((name) => [name, findArt(`board/${name}`)]));
 
 // ---- Cards ----------------------------------------------------------------
 // Key = colour + '-' + value, e.g. 'red-1', 'blue-skip'. Plus 'back'.
@@ -77,20 +85,6 @@ export const VIBRANIUM = {
   bright: '#7c3aed',
   glow: '#c084fc',
   shine: '#f3e8ff',
-};
-
-// Main menu colours. These point at the theme in index.css (@theme), so
-// the menu and every other screen share one set of colours: change them there.
-export const MENU = {
-  cardFrom: 'var(--color-panel)', // card background, top
-  cardTo: 'var(--color-panel-deep)', // card background, bottom
-  glow: 'var(--color-glow)', // purple glow behind the card and from its bottom
-  border: 'var(--color-accent)',
-  titleFrom: 'var(--color-text)', // CHESSX title gradient, top
-  titleTo: 'var(--color-accent-soft)', // CHESSX title gradient, bottom
-  buttonFrom: 'var(--color-accent-light)', // Play Local, left
-  buttonTo: 'var(--color-accent-dark)', // Play Local, right
-  text: 'var(--color-text-accent)', // outlined button text
 };
 
 export const CARD_SPRITES = {

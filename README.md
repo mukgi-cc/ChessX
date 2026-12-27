@@ -97,8 +97,8 @@ Plan: [docs/plan.md](docs/plan.md). Folders: [docs/file-structure.md](docs/file-
 ## How to swap in your own art
 
 Every piece, card and rock-paper-scissors hand is listed in
-`client/src/config/sprites.js`. Until there's an image for one, a text
-character is shown instead.
+`client/src/config/sprites.js`. The pieces must
+always have an image. Until there's one for a card or hand, a drawn one is shown.
 
 1. Export the image (png, svg, webp or jpg) with the right file name.
 2. Drop it into the matching folder under `client/src/assets/`.
@@ -106,7 +106,7 @@ character is shown instead.
 
 | What   | Folder                      | File names                                                                                                   | Design size |
 | ------ | --------------------------- | ------------------------------------------------------------------------------------------------------------ | ----------- |
-| Pieces | `client/src/assets/pieces/` | `white-king`, `white-queen`, `white-rook`, `white-bishop`, `white-knight`, `white-pawn`, same with `black-…` | 80 × 80     |
+| Pieces | `client/src/assets/pieces/` | `white-king`, `white-queen`, `white-rook`, `white-bishop`, `white-knight`, `white-pawn`, same with `black-…` | 512 × 512   |
 | Cards  | `client/src/assets/cards/`  | `red-1`, `red-2`, `red-3`, `red-reverse`, `red-skip`, same for `yellow-…`, `green-…`, `blue-…`, plus `back`  | 120 × 180   |
 | Hands  | `client/src/assets/rps/`    | `rock`, `paper`, `scissors`                                                                                  | 160 × 160   |
 

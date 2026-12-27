@@ -8,7 +8,6 @@ ChessX/
 ├─ package.json              the only package.json: libraries + commands
 ├─ package-lock.json
 ├─ vite.config.js            website and build settings (root = client/, alias @shared)
-├─ tailwind.config.js        Tailwind theme (board colours)
 ├─ eslint.config.js          lint rules (npm run lint)
 ├─ .prettierrc               formatting rules (npm run format)
 ├─ .env.example              template for .env (secrets, never committed)
@@ -23,12 +22,14 @@ ChessX/
 │  ├─ game-rules.md          how ChessX is played
 │  ├─ todo.md                what's done and what's next
 │  ├─ testing.md             how to run and write tests
+│  ├─ bug-log.md             bugs the tests found, and how each was fixed
+│  ├─ cleanup-log.md         unused code that was deleted, and repeats that were merged
 │  └─ multiplayer-risks.md   checklist to follow when building online play
 ├─ shared/                   game rules – no React, no network; used by client AND server
 │  ├─ index.js               everything is imported from here ('@shared')
 │  ├─ constants.js           colours, start position, online event names
 │  ├─ chess/engine.js        chess moves, check, mate, draws
-│  ├─ cards/deck.js          the deck (72 cards, at most 3 Reverses per match)
+│  ├─ cards/deck.js          the deck (66 cards, 6 of them Skips, at most 3 Reverses per match)
 │  └─ game/
 │     ├─ turnMachine.js      the states of a turn (draw, move, over) and what each allows
 │     ├─ turnManager.js      turns: draw a card, make moves, Reverse, Skip, game end
@@ -53,17 +54,18 @@ ChessX/
       │  ├─ MainMenuScreen.jsx  first screen: Play Local, Create / Join Lobby
       │  ├─ LobbyScreen.jsx     online: room code + waiting, or type a code to join
       │  ├─ RpsScreen.jsx
-      │  ├─ GameScreen.jsx
-      │  └─ EndScreen.jsx
+      │  └─ GameScreen.jsx
       ├─ components/         pieces of a screen
       │  ├─ Board.jsx
       │  ├─ Piece.jsx
+      │  ├─ SquareArt.jsx    the colour of a board square, as an image
       │  ├─ PromotionPicker.jsx
       │  ├─ StatusBar.jsx
       │  ├─ Card.jsx
       │  ├─ CardArt.jsx      the drawn vibranium purple card (until images are added)
-      │  ├─ CardArea.jsx      deck + drawn card, left of the board
+      │  ├─ CardArea.jsx      deck + drawn card: left of the board, or under your timer on phones
       │  ├─ GameTracker.jsx   side panel: turn, deck, captures, every turn so far
+      │  ├─ TrackerButton.jsx menu button that opens the Game Tracker on phones
       │  ├─ RpsHand.jsx
       │  ├─ SoundButton.jsx     sounds on / off
       │  ├─ OnlineStatus.jsx    online: connection lost / opponent left messages
@@ -77,9 +79,12 @@ ChessX/
       ├─ hooks/useGameSounds.js   plays the sound for each draw, move, capture and castling
       ├─ hooks/useLowTimeSound.js ticking while your own clock is under one minute
       ├─ lib/socket.js       connection to the server
+      ├─ lib/names.js        what players and colours are called on screen
+      ├─ lib/rpsCountdown.js the "Rock… Paper… Scissors… Shoot!" words and timing
       ├─ lib/gameSounds.js   loads and plays the sound files + remembers mute
       └─ assets/
          ├─ pieces/          piece artwork
+         ├─ board/           board square colours, one plain PNG each
          ├─ cards/           card artwork
          ├─ rps/             rock-paper-scissors hands
          └─ sfx/             sound files
@@ -95,8 +100,8 @@ ChessX/
 ## How to swap in your own art
 
 Every piece, card and rock-paper-scissors hand is listed in
-`client/src/config/sprites.js`. Until there's an image for one, a text
-character is shown instead.
+`client/src/config/sprites.js`. The pieces must
+always have an image. Until there's one for a card or hand, a drawn one is shown.
 
 1. Export the image (png, svg, webp or jpg) with the right file name.
 2. Drop it into the matching folder under `client/src/assets/`.
@@ -104,7 +109,7 @@ character is shown instead.
 
 | What   | Folder                      | File names                                                                                                   | Design size |
 | ------ | --------------------------- | ------------------------------------------------------------------------------------------------------------ | ----------- |
-| Pieces | `client/src/assets/pieces/` | `white-king`, `white-queen`, `white-rook`, `white-bishop`, `white-knight`, `white-pawn`, same with `black-…` | 80 × 80     |
+| Pieces | `client/src/assets/pieces/` | `white-king`, `white-queen`, `white-rook`, `white-bishop`, `white-knight`, `white-pawn`, same with `black-…` | 512 × 512   |
 | Cards  | `client/src/assets/cards/`  | `red-1`, `red-2`, `red-3`, `red-reverse`, `red-skip`, same for `yellow-…`, `green-…`, `blue-…`, plus `back`  | 120 × 180   |
 | Hands  | `client/src/assets/rps/`    | `rock`, `paper`, `scissors`                                                                                  | 160 × 160   |
 

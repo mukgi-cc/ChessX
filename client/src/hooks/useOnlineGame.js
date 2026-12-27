@@ -84,7 +84,6 @@ export default function useOnlineGame() {
     movesLeft: g.movesLeft,
     cardsLeft: g.cardsLeft,
     result: g.result,
-    lastEvent: g.lastEvent,
     action: g.action, // what just happened, for the sounds
     log: g.log,
     captures: g.captures,
@@ -96,7 +95,6 @@ export default function useOnlineGame() {
 
     // Online extras
     me,
-    myTurn: g.current === me && g.phase !== 'over',
     error,
     rematch: room.rematch,
 
@@ -119,7 +117,7 @@ function derive(g, engine, receivedAt) {
   const board = engine.board();
   return {
     board,
-    checkSquare: board.flat().find((p) => p && p.type === 'k' && engine.inCheck(p.color))?.square ?? null,
+    checkSquare: engine.checkedKing(),
     inCheck: g.phase !== 'over' && engine.inCheck(g.colors[g.current]),
     // Chess clock: the server keeps the real time and ends the game when it
     // runs out. The clock bars count the running one down from `since`.

@@ -41,4 +41,5 @@ Follows the build order in [plan.md](plan.md).
 ## 6. Polish – not started
 
 - [ ] Mobile polish and a two-device test
-- [ ] Piece and card artwork from Figma (`client/src/assets/`)
+- [x] Piece artwork: 12 PNGs matching the Figma piece sheet (`client/src/assets/pieces/`)
+- [ ] Card artwork from Figma (`client/src/assets/cards/`)

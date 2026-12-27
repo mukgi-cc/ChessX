@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react';
 import { isMuted, setMuted, subscribeMuted } from '../lib/gameSounds.js';
 
 // Small speaker button: turns the game's sounds off and on.
-export default function SoundButton() {
+export default function SoundButton({ className = 'w-12' }) {
   const muted = useSyncExternalStore(subscribeMuted, isMuted);
   const label = muted ? 'Turn sounds on' : 'Turn sounds off';
 
@@ -12,7 +12,7 @@ export default function SoundButton() {
       aria-label={label}
       title={label}
       onClick={() => setMuted(!muted)}
-      className={`btn btn-secondary w-12 shrink-0 px-0 ${muted ? 'text-text-muted' : ''}`}
+      className={`btn btn-secondary shrink-0 px-0 ${muted ? 'text-text-muted' : ''} ${className}`}
     >
       <svg
         aria-hidden

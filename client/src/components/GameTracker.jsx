@@ -1,39 +1,54 @@
 import { memo, useEffect, useRef, useState } from 'react';
 import { CARD_FILL, VIBRANIUM, cardSprite } from '../config/sprites.js';
 import Piece from './Piece.jsx';
-
-const NAMES = { w: 'White', b: 'Black' };
+import SquareArt from './SquareArt.jsx';
+import { COLOUR_NAMES } from '../lib/names.js';
 
 // The turn list shows only the newest turns until you ask for all of them,
 // so a long game doesn't redraw hundreds of rows.
 const RECENT_TURNS = 20;
 
-// The side panel to the right of the board (below it on phones):
+// The panel to the right of the board (on phones and tablets it opens over the
+// game from the menu button, see GameScreen.jsx; `open` says when):
 // whose turn it is, cards left, captured pieces and every turn so far.
 // Online, `me` is your player number, marked "(you)".
-export default memo(function GameTracker({ phase, current, colors, movesLeft, cardsLeft, captures, log, result, me }) {
+export default memo(function GameTracker({
+  phase,
+  current,
+  colors,
+  movesLeft,
+  cardsLeft,
+  captures,
+  log,
+  result,
+  me,
+  open,
+}) {
   const you = (player) => (me === player ? ' (you)' : '');
   const listRef = useRef(null);
   const lastTurn = log.at(-1);
   const [showAll, setShowAll] = useState(false);
   const hidden = showAll ? 0 : Math.max(0, log.length - RECENT_TURNS);
 
-  // Keep the newest turn in view.
+  // Keep the newest turn in view, also when the panel has just been opened.
   useEffect(() => {
     const el = listRef.current;
     if (el) el.scrollTop = el.scrollHeight;
-  }, [log.length, lastTurn?.moves.length, lastTurn?.note]);
+  }, [log.length, lastTurn?.moves.length, lastTurn?.note, open]);
 
   let who = null;
   let now;
   if (phase === 'over') now = result.winner ? `Player ${result.winner}${you(result.winner)} wins!` : 'Draw';
   else {
-    who = `Player ${current}${you(current)} (${NAMES[colors[current]]})`;
+    who = `Player ${current}${you(current)} (${COLOUR_NAMES[colors[current]]})`;
     now = phase === 'draw' ? ' – draw a card' : ` – ${movesLeft} move${movesLeft === 1 ? '' : 's'} left`;
   }
 
   return (
-    <aside className="panel flex w-full max-w-[min(92vw,var(--board-size))] flex-col basis-full lg:basis-auto gap-3 p-4 lg:max-h-[calc(min(92vw,var(--board-size),max(280px,100dvh_-_22rem))+7rem)] lg:w-[var(--tracker-width)] lg:self-stretch">
+    <aside
+      id="game-tracker"
+      className="panel flex w-full flex-col gap-3 p-4 max-lg:max-h-full max-lg:max-w-md max-lg:overflow-y-auto max-lg:overscroll-contain lg:max-h-[calc(min(92vw,var(--board-size),max(280px,100dvh_-_22rem))+7rem)] lg:w-[var(--tracker-width)] lg:self-stretch"
+    >
       <h2 className="title-gradient text-center text-lg font-black tracking-[0.12em] uppercase">Game Tracker</h2>
 
       <section className="panel-section px-3 py-2 text-sm">
@@ -51,12 +66,14 @@ export default memo(function GameTracker({ phase, current, colors, movesLeft, ca
         {[1, 2].map((player) => (
           <div key={player} className="flex min-h-6 items-center gap-1">
             <span className="w-24 shrink-0 text-text-muted">
-              P{player} ({NAMES[colors[player]]}){me === player && <span className="text-accent-soft"> ●</span>}
+              P{player} ({COLOUR_NAMES[colors[player]]}){me === player && <span className="text-accent-soft"> ●</span>}
             </span>
             <span className="flex flex-wrap">
               {captures[player].length === 0 && <span className="text-text-muted">–</span>}
+              {/* A light tile behind each one: the black pieces would vanish on the dark panel */}
               {captures[player].map((piece, i) => (
-                <span key={i} className="relative inline-block h-6 w-6">
+                <span key={i} className="relative mr-0.5 inline-block h-6 w-6">
+                  <SquareArt name="light" className="rounded-sm" />
                   <Piece piece={piece} />
                 </span>
               ))}
@@ -80,7 +97,7 @@ export default memo(function GameTracker({ phase, current, colors, movesLeft, ca
         </div>
         <ol
           ref={listRef}
-          className="max-h-64 min-h-0 flex-1 space-y-1.5 overflow-y-auto pr-1 text-sm [scrollbar-color:var(--color-accent)_transparent] [scrollbar-width:thin] lg:max-h-none"
+          className="min-h-0 flex-1 space-y-1.5 overflow-y-auto pr-1 text-sm [scrollbar-color:var(--color-accent)_transparent] [scrollbar-width:thin] max-lg:min-h-28"
         >
           {log.length === 0 && <li className="text-text-muted">No turns yet. Draw a card to start.</li>}
           {log.slice(hidden).map((turn, i) => (
@@ -108,7 +125,7 @@ const TurnRow = memo(function TurnRow({ number, card, player, color, moves, note
       <MiniCard card={card} />
       <span className="min-w-0">
         <span className="font-semibold">
-          P{player} ({NAMES[color]})
+          P{player} ({COLOUR_NAMES[color]})
         </span>{' '}
         <span className="text-text-muted">drew {cardSprite(card).alt}</span>
         {moves && <span className="block font-mono text-text-accent">{moves}</span>}

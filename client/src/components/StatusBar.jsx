@@ -1,4 +1,4 @@
-const NAMES = { w: 'White', b: 'Black' };
+import { COLOUR_NAMES, playerName } from '../lib/names.js';
 
 const ENDINGS = {
   checkmate: 'Checkmate',
@@ -13,8 +13,8 @@ const ENDINGS = {
 // Online, `me` is your player number: you're "You", the other is "Opponent".
 export default function StatusBar({ phase, current, colors, movesLeft, result, inCheck, me }) {
   const who = (player) => {
-    const name = me ? (player === me ? 'You' : 'Opponent') : `Player ${player}`;
-    return `${name} (${NAMES[colors[player]]})`;
+    const name = playerName(player, me);
+    return `${name} (${COLOUR_NAMES[colors[player]]})`;
   };
   const wins = (player) => (me && player === me ? `${who(player)} win!` : `${who(player)} wins!`);
 

@@ -1,9 +1,10 @@
 import { memo } from 'react';
 import Piece from './Piece.jsx';
+import SquareArt from './SquareArt.jsx';
 
 const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
 
-// Square colours come from the theme in index.css (--color-board-*).
+// The squares are images (SquareArt.jsx). These two colours are for the a-h / 1-8 labels.
 const LIGHT = 'var(--color-board-light)';
 const DARK = 'var(--color-board-dark)';
 
@@ -44,10 +45,11 @@ export default memo(function Board({
               const isTarget = targets.includes(square);
               const isLast = lastMove && (lastMove.from === square || lastMove.to === square);
 
-              let background = dark ? DARK : LIGHT;
-              if (isLast) background = `var(--color-board-last-${dark ? 'dark' : 'light'})`;
-              if (selected === square) background = `var(--color-board-selected-${dark ? 'dark' : 'light'})`;
-              if (checkSquare === square) background = 'var(--color-danger)';
+              const shade = dark ? 'dark' : 'light';
+              let art = shade;
+              if (isLast) art = `last-${shade}`;
+              if (selected === square) art = `selected-${shade}`;
+              if (checkSquare === square) art = 'check';
 
               const labelColor = dark ? LIGHT : DARK;
 
@@ -58,9 +60,9 @@ export default memo(function Board({
                   data-square={square}
                   onClick={() => onSquareClick(square)}
                   aria-label={square}
-                  style={{ background }}
                   className="relative flex min-h-0 min-w-0 items-center justify-center overflow-hidden p-0 select-none"
                 >
+                  <SquareArt name={art} />
                   {piece && (
                     <span className="board-piece absolute inset-0">
                       <Piece piece={piece} />

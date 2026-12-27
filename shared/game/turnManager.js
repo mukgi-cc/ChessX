@@ -21,11 +21,9 @@
 import { ChessEngine } from '../chess/engine.js';
 import { Deck } from '../cards/deck.js';
 import { GAME_EVENTS, TurnMachine } from './turnMachine.js';
-import { CARD_TYPES, CLOCK_MS, WHITE, BLACK, otherColor } from '../constants.js';
+import { CARD_TYPES, CLOCK_MS, WHITE, BLACK, otherColor, otherPlayer } from '../constants.js';
 
 const MOVES_FOR = { [CARD_TYPES.ONE]: 1, [CARD_TYPES.TWO]: 2, [CARD_TYPES.THREE]: 3 };
-
-const other = (player) => (player === 1 ? 2 : 1);
 
 // Which kind of move it was, from chess.js's own move flags:
 // c = capture, e = en passant, k / q = castling on either side.
@@ -41,13 +39,12 @@ export class CardGame {
   constructor({ white = 1, random = Math.random, clockMs = CLOCK_MS, now = Date.now } = {}) {
     this.engine = new ChessEngine();
     this.deck = new Deck({ random });
-    this.colors = { [white]: WHITE, [other(white)]: BLACK }; // player → colour
+    this.colors = { [white]: WHITE, [otherPlayer(white)]: BLACK }; // player → colour
     this.current = white; // player whose turn it is
     this._machine = new TurnMachine('draw');
     this.card = null; // card drawn this turn (stays on show until the next draw)
     this.movesLeft = 0;
     this.result = null; // { reason: 'checkmate' | 'stalemate' | 'kings-only' | 'timeout' | 'resign' | 'abandoned', winner: 1 | 2 | null }
-    this.lastEvent = null; // short text about what just happened, for the screen
     // What the last accepted step did: { id, events } (see GAME_EVENTS). The id
     // goes up by one each time, so the screen can tell a new action from an old one.
     this.action = { id: 0, events: [] };
@@ -69,10 +66,6 @@ export class CardGame {
     return this.colors[player];
   }
 
-  playerOf(color) {
-    return this.colors[1] === color ? 1 : 2;
-  }
-
   get currentColor() {
     return this.colorOf(this.current);
   }
@@ -91,9 +84,8 @@ export class CardGame {
     if (this.timeLeft(this.current) > 0) return false;
     return this._step('TIMEOUT', () => {
       const loser = this.current;
-      this.lastEvent = `Player ${loser} ran out of time.`;
       this._note(`Player ${loser} out of time`);
-      return this._finish('timeout', other(loser));
+      return this._finish('timeout', otherPlayer(loser));
     });
   }
 
@@ -133,9 +125,8 @@ export class CardGame {
   // Returns false if the game is already over.
   resign(player, reason = 'resign') {
     return this._step('RESIGN', () => {
-      this.lastEvent = reason === 'resign' ? `Player ${player} resigned.` : `Player ${player} left the game.`;
       this._note(reason === 'resign' ? `Player ${player} resigned` : `Player ${player} left`);
-      return this._finish(reason, other(player));
+      return this._finish(reason, otherPlayer(player));
     });
   }
 
@@ -171,18 +162,15 @@ export class CardGame {
 
     if (card.value === CARD_TYPES.REVERSE) {
       this.colors = { 1: otherColor(this.colors[1]), 2: otherColor(this.colors[2]) };
-      this.lastEvent = 'Reverse! Players swapped sides.';
       this._note('Swapped sides');
       return this._endTurn();
     }
     if (card.value === CARD_TYPES.SKIP) {
       // The opponent loses their turn, so the same player draws again.
-      this.lastEvent = `Skip! Player ${other(player)} loses their turn. Player ${player} draws again.`;
-      this._note(`Player ${other(player)} skipped`);
+      this._note(`Player ${otherPlayer(player)} skipped`);
       return 'draw';
     }
     this.movesLeft = MOVES_FOR[card.value];
-    this.lastEvent = null;
     // Nothing to move? Then the turn is over.
     return this._legalMoves().length === 0 ? this._endTurn() : 'move';
   }
@@ -208,12 +196,10 @@ export class CardGame {
       return this._finish('checkmate', player);
     }
     if (this._onlyKingsLeft()) {
-      this.lastEvent = 'Only the two kings are left. Draw!';
       this._note('Draw – only kings left');
       return this._finish('kings-only', null);
     }
     if (this.engine.inCheck(them)) {
-      this.lastEvent = `Check! Player ${player}'s turn ends.`;
       this._note('Check – turn ended');
       return this._endTurn();
     }
@@ -223,14 +209,14 @@ export class CardGame {
   _endTurn() {
     this.movesLeft = 0;
     this._stopClock();
-    this.current = other(this.current); // the next player's clock starts
+    this.current = otherPlayer(this.current); // the next player's clock starts
 
     // Can the next player move at all? If not, the game is over.
     const color = this.currentColor;
     if (!this.engine.hasLegalMoves(color)) {
       if (this.engine.inCheck(color)) {
         this._note('Checkmate!');
-        return this._finish('checkmate', other(this.current));
+        return this._finish('checkmate', otherPlayer(this.current));
       }
       this._note('Stalemate');
       return this._finish('stalemate', null);

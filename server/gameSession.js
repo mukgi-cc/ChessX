@@ -7,14 +7,13 @@
 //
 // Stages: 'rps' (who goes first) → 'game' → (rematch) → 'rps' → ...
 
-import { CardGame, CHOICES, rpsWinner } from '../shared/index.js';
+import { CardGame, CHOICES, otherPlayer, rpsWinner } from '../shared/index.js';
 
 const SQUARE = /^[a-h][1-8]$/;
 const PROMOTIONS = ['q', 'r', 'b', 'n'];
 
 const ok = (extra = {}) => ({ ok: true, ...extra });
 const fail = (error) => ({ ok: false, error });
-const other = (player) => (player === 1 ? 2 : 1);
 
 export class GameSession {
   constructor() {
@@ -117,7 +116,7 @@ export class GameSession {
       rps: {
         round: this.round,
         myPick: this.picks[player],
-        opponentPicked: Boolean(this.picks[other(player)]),
+        opponentPicked: Boolean(this.picks[otherPlayer(player)]),
         last: this.lastReveal,
       },
       game: this.game ? gameView(this.game) : null,
@@ -153,7 +152,6 @@ function gameView(game) {
     movesLeft: game.movesLeft,
     cardsLeft: game.deck.remaining,
     result: game.result,
-    lastEvent: game.lastEvent,
     action: game.action, // what just happened, for the sounds
     log: game.log,
     captures: game.captures,

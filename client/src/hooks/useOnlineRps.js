@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import useOnline, { online } from './useOnline.js';
+import { COUNTDOWN, STEP_MS } from '../lib/rpsCountdown.js';
 
 // Online rock-paper-scissors. Same shape as useRps(), so RpsScreen draws both.
 //
@@ -7,9 +8,6 @@ import useOnline, { online } from './useOnline.js';
 // sends them once both are in (room.rps.last); then we play the same
 // "Rock… Paper… Scissors… Shoot!" countdown and show the result.
 //   pick → waiting (for the opponent) → reveal (countdown) → result
-
-const COUNTDOWN = ['Rock…', 'Paper…', 'Scissors…', 'Shoot!'];
-const STEP_MS = 450;
 
 export default function useOnlineRps() {
   const { room, revealAt } = useOnline();

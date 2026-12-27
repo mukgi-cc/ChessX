@@ -3,6 +3,7 @@
 export const WHITE = 'w';
 export const BLACK = 'b';
 export const otherColor = (color) => (color === WHITE ? BLACK : WHITE);
+export const otherPlayer = (player) => (player === 1 ? 2 : 1); // players are 1 and 2
 
 export const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 
