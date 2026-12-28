@@ -8,7 +8,7 @@ export default function OnlineStatus({ goTo }) {
 
   if (closed) {
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/80 p-6 backdrop-blur-sm">
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/80 p-6">
         <div
           role="alertdialog"
           aria-labelledby="room-closed"
@@ -55,7 +55,7 @@ export default function OnlineStatus({ goTo }) {
   if (!note) return null;
 
   return (
-    <p role="status" className="panel-section border-danger bg-panel px-4 py-2 text-center text-sm font-semibold">
+    <p role="status" className="block-surface border-danger px-4 py-2 text-center text-sm font-semibold">
       {note}
     </p>
   );

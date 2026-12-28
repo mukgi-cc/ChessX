@@ -49,7 +49,7 @@ ChessX/
    └─ src/
       ├─ main.jsx            starts React
       ├─ App.jsx             picks the screen
-      ├─ index.css           loads Tailwind
+      ├─ index.css           colours, fonts, corners and shared styles
       ├─ screens/            one file per screen
       │  ├─ MainMenuScreen.jsx  first screen: Play Local, Create / Join Lobby
       │  ├─ LobbyScreen.jsx     online: room code + waiting, or type a code to join
@@ -68,6 +68,7 @@ ChessX/
       │  ├─ TrackerButton.jsx menu button that opens the Game Tracker on phones
       │  ├─ RpsHand.jsx
       │  ├─ SoundButton.jsx     sounds on / off
+      │  ├─ MenuArt.jsx         main menu picture: the board and a fan of cards
       │  ├─ OnlineStatus.jsx    online: connection lost / opponent left messages
       │  └─ SpriteGallery.jsx   all sprites on one page (/?sprites)
       ├─ config/sprites.js   every piece, card and hand picture + its fallback

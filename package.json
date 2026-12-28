@@ -20,6 +20,8 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "@fontsource/barlow": "^6.0.0",
+    "@fontsource/barlow-condensed": "^6.0.0",
     "chess.js": "^1.4.0",
     "express": "^5.3.0",
     "react": "^19.3.1",

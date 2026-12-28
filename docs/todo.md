@@ -41,5 +41,6 @@ Follows the build order in [plan.md](plan.md).
 ## 6. Polish – not started
 
 - [ ] Mobile polish and a two-device test
+- [x] New look: flat board colours, Barlow fonts, board-and-cards main menu (`DESIGN.md`)
 - [x] Piece artwork: 12 PNGs matching the Figma piece sheet (`client/src/assets/pieces/`)
 - [ ] Card artwork from Figma (`client/src/assets/cards/`)

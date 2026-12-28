@@ -63,7 +63,7 @@ export default function App() {
       {/* The main menu card has its own big title. */}
       {screen !== 'menu' && (
         <button type="button" onClick={() => goTo('menu')} title="Main menu">
-          <h1 className="title-gradient text-2xl font-black tracking-[0.18em] uppercase sm:text-3xl">ChessX</h1>
+          <h1 className="title text-3xl sm:text-4xl">ChessX</h1>
         </button>
       )}
       {isOnline && <OnlineStatus goTo={goTo} />}

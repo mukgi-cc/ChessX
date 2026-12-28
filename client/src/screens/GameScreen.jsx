@@ -114,7 +114,7 @@ function OnlineNotes({ game }) {
   return (
     <p
       role="alert"
-      className={`panel-section px-3 py-1 text-sm ${game.error ? 'border-danger text-text' : 'text-accent-soft'}`}
+      className={`block-surface px-3 py-1 text-sm ${game.error ? 'border-danger text-text' : 'text-accent-soft'}`}
     >
       {note}
     </p>
@@ -179,7 +179,7 @@ function GameView({ game, me, children }) {
       <div className="flex w-[calc(100vw-1rem)] flex-col items-center justify-center gap-2 lg:w-full lg:flex-row lg:gap-6">
         <CardArea phase={game.phase} canDraw={myDraw} card={game.card} movesLeft={game.movesLeft} onDraw={game.draw} />
 
-        <div className="flex w-full max-w-[min(100%,var(--board-size),max(280px,100dvh_-_18rem))] min-w-0 flex-col gap-1.5 sm:max-w-[min(100%,var(--board-size),max(280px,86.5dvh_-_15rem))] lg:max-w-[min(92vw,var(--board-size),max(280px,100dvh_-_22rem))] lg:flex-1 lg:gap-2">
+        <div className="flex w-full max-w-[min(100%,var(--board-size),max(280px,100dvh_-_18rem))] min-w-0 flex-col gap-1.5 sm:max-w-[min(100%,var(--board-size),max(280px,86.5dvh_-_15.75rem))] lg:max-w-[min(92vw,var(--board-size),max(280px,100dvh_-_22rem))] lg:flex-1 lg:gap-2">
           {clockFor(topPlayer)}
           <div className="relative">
             <Board

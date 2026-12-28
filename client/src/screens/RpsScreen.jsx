@@ -33,12 +33,12 @@ function RpsView({ rps, name, onStart }) {
 
   return (
     <div className="flex w-full flex-1 items-center justify-center">
-      <div className="panel flex w-full max-w-3xl flex-col items-center gap-6 px-4 py-8 text-center sm:px-10 sm:py-10">
-        <h2 className="title-gradient text-2xl font-black tracking-[0.1em] uppercase sm:text-3xl">Who goes first?</h2>
+      <div className="flex w-full flex-col items-center gap-6 py-4 text-center">
+        <h2 className="title text-[clamp(2.6rem,7vw,5rem)]">Who goes first?</h2>
 
         {rps.picking && (
           <>
-            <p className="text-lg">
+            <p className="text-xl">
               {online ? (
                 <>
                   <span className="font-bold text-accent-soft">Pick your hand.</span>
@@ -57,11 +57,11 @@ function RpsView({ rps, name, onStart }) {
                 </>
               )}
             </p>
-            <div className="flex flex-wrap justify-center gap-3 sm:gap-6">
+            <div className="flex justify-center gap-1.5">
               {CHOICES.map((choice) => (
                 <div key={choice} className="flex flex-col items-center gap-2">
                   <RpsHand choice={choice} onClick={() => rps.pick(choice)} />
-                  <span className="font-semibold text-text-accent capitalize">{choice}</span>
+                  <span className="font-display text-2xl font-bold capitalize">{choice}</span>
                 </div>
               ))}
             </div>
@@ -79,14 +79,14 @@ function RpsView({ rps, name, onStart }) {
           </>
         )}
 
-        {rps.phase === 'reveal' && <p className="title-gradient animate-pulse text-6xl font-black">{rps.countdown}</p>}
+        {rps.phase === 'reveal' && <p className="title animate-pulse text-6xl">{rps.countdown}</p>}
 
         {rps.phase === 'result' && (
           <>
             <div className="flex items-center justify-center gap-4 sm:gap-10">
               {[1, 2].map((player) => (
                 <div key={player} className="contents">
-                  {player === 2 && <span className="text-xl font-black tracking-[0.1em] text-text-muted">VS</span>}
+                  {player === 2 && <span className="font-display text-2xl font-bold text-text-muted">vs</span>}
                   <div className="flex flex-col items-center gap-2">
                     <span className={`font-bold ${rps.winner === player ? 'text-accent-soft' : ''}`}>
                       {name(player)}
@@ -104,16 +104,16 @@ function RpsView({ rps, name, onStart }) {
 
             {rps.winner === 0 ? (
               <>
-                <p className="text-2xl font-bold">Tie!</p>
+                <p className="font-display text-4xl font-bold">Tie!</p>
                 <button type="button" className="btn btn-primary w-60" onClick={rps.playAgain}>
                   Play again
                 </button>
               </>
             ) : (
               <>
-                <p className="text-2xl font-bold sm:text-3xl">
+                <p className="font-display text-4xl font-bold">
                   {online ? (youWon ? 'You win!' : 'Opponent wins!') : `${winnerName} wins!`} <br />
-                  <span className="text-base font-normal text-text-muted">
+                  <span className="font-sans text-base font-normal text-text-muted">
                     {online
                       ? youWon
                         ? 'You play White and move first.'
@@ -135,12 +135,12 @@ function RpsView({ rps, name, onStart }) {
         <button
           type="button"
           onClick={rps.ready}
-          className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-ink bg-[radial-gradient(90%_60%_at_50%_0%,rgb(109_40_217/0.18),transparent_70%)] p-6"
+          className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-ink p-6"
         >
           <span className="h-28 w-28 opacity-90">
             <HandArt choice="paper" />
           </span>
-          <span className="text-2xl font-bold sm:text-3xl">Player 1 has picked.</span>
+          <span className="font-display text-4xl font-bold">Player 1 has picked.</span>
           <span className="text-lg text-text-muted">Pass the device to Player 2</span>
           <span className="btn btn-primary mt-4 w-64">Tap when ready</span>
         </button>

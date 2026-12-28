@@ -1,11 +1,11 @@
 // The drawn rock-paper-scissors hands, used until real hand images are
 // dropped into client/src/assets/rps/. 2D outlined hands from the Figma file
 // (page "Purple Vibranium Theme", components Hand/Rock, Hand/Paper,
-// Hand/Scissors): light purple outline (--color-accent-soft), near-black
+// Hand/Scissors): white outline (--color-text), near-black
 // purple inside (--color-hand-fill).
 
-const OUTLINE = 'fill-hand-fill stroke-accent-soft';
-const LINE = 'stroke-accent-soft';
+const OUTLINE = 'fill-hand-fill stroke-text';
+const LINE = 'stroke-text';
 const round = { strokeLinecap: 'round', strokeLinejoin: 'round' };
 
 const HANDS = {
